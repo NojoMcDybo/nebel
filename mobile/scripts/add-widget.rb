@@ -23,7 +23,8 @@ ext.build_configurations.each do |c|
     "INFOPLIST_FILE" => "NebelWidget/Info.plist",
     "GENERATE_INFOPLIST_FILE" => "NO",
     "SWIFT_VERSION" => "5.0",
-    "TARGETED_DEVICE_FAMILY" => "1,2",
+    "TARGETED_DEVICE_FAMILY" => "1",
+    "CODE_SIGN_ENTITLEMENTS" => "NebelWidget/NebelWidget.entitlements",
     "MARKETING_VERSION" => app_settings["MARKETING_VERSION"] || "1.0",
     "CURRENT_PROJECT_VERSION" => app_settings["CURRENT_PROJECT_VERSION"] || "1",
     "SKIP_INSTALL" => "YES",
@@ -31,6 +32,15 @@ ext.build_configurations.each do |c|
     "LD_RUNPATH_SEARCH_PATHS" => ["$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks"],
   )
 end
+
+# App Store: nur iPhone (iPad braeuchte eigene Bildschirmfotos), Berechtigungen fuer die echte
+# Signatur, Datenschutz-Manifest in App und Widget. Ohne Signatur (SideStore-Bau) stoert nichts davon.
+app.build_configurations.each do |c|
+  c.build_settings["TARGETED_DEVICE_FAMILY"] = "1"
+  c.build_settings["CODE_SIGN_ENTITLEMENTS"] = "App/App.entitlements"
+end
+privacy = proj.main_group["App"].new_file("PrivacyInfo.xcprivacy")
+[app, ext].each { |t| t.resources_build_phase.add_file_reference(privacy) }
 
 app.add_dependency(ext)
 embed = app.new_copy_files_build_phase("Embed App Extensions")

@@ -16,6 +16,11 @@ on:
       - app/personas.js
       - .github/workflows/mobile.yml
   workflow_dispatch:
+    inputs:
+      appstore:
+        description: "Zusaetzlich signiert bauen und zu App Store Connect (TestFlight) hochladen"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -101,6 +106,38 @@ jobs:
           name: nebel-ipa
           path: nebel.ipa
           if-no-files-found: error
+      # App Store: nur von Hand (Actions > iPhone-App bauen > Run workflow, Haken appstore).
+      # Signiert automatisch ueber den App-Store-Connect-API-Schluessel: Xcode legt Zertifikat,
+      # App-IDs und Profile selbst an. Buildnummer = Laufnummer, damit jeder Upload neu ist.
+      - name: App Store - signiert bauen und hochladen
+        if: ${{ inputs.appstore }}
+        env:
+          TEAM: ${{ vars.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          test -n "$TEAM" -a -n "$KEY_ID" -a -n "$ISSUER" -a -n "$KEY_P8" || { echo "APPLE_TEAM_ID oder ASC_*-Secrets fehlen"; exit 1; }
+          KEY="$RUNNER_TEMP/asc.p8"; printf '%s\n' "$KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Store.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            "${AUTH[@]}"
+          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Store.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/store" "${AUTH[@]}"
+          rm -f "$KEY"
       - name: Ansichtsbilder rendern (Live-Aktivitaet und Widgets)
         continue-on-error: true   # Bilder sind nur zum Ansehen, die ipa haengt nicht daran
         run: |
