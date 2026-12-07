@@ -55,14 +55,22 @@ struct NebelLive: Widget {
                     Pulse(bpm: s.bpm, hard: s.hard, c: c).padding(.trailing, 6)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Graph(g: s.points, c: c).frame(height: 46).padding(.horizontal, 6)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("SIMULATION · \(s.name.uppercased())").font(mono(9)).tracking(1.5).foregroundStyle(c.ink3).lineLimit(1)
+                        Graph(g: s.points, c: c).frame(height: 46)
+                    }.padding(.horizontal, 6)
                 }
             } compactLeading: {
-                Text(s.value).font(.system(size: 15, weight: .heavy)).foregroundStyle(c.tone(s.tone))
+                // Kennzeichen „n.“: ohne sieht die Insel aus wie ein echter CGM (AUDIT.md M3).
+                HStack(spacing: 3) {
+                    Text("n.").font(.system(size: 13, weight: .heavy)).foregroundStyle(c.ink3)
+                    Text(s.value).font(.system(size: 15, weight: .heavy)).foregroundStyle(c.tone(s.tone))
+                }
             } compactTrailing: {
                 Arrow(a: s.arrow).font(.system(size: 12, weight: .bold)).foregroundStyle(c.tone(s.tone))
             } minimal: {
-                Text(s.value).font(.system(size: 12, weight: .heavy)).foregroundStyle(c.tone(s.tone))
+                // Zu klein für Wert und Kennzeichen: nur das Kennzeichen, kein Wert ohne Hinweis.
+                Text("n.").font(.system(size: 13, weight: .heavy)).foregroundStyle(c.tone(s.tone))
             }
         }
     }

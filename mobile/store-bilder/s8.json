@@ -1,0 +1,11 @@
+[{"url":"http://localhost:8765/index.html","wait":3000},
+ {"js":"const st=document.createElement('style'); st.textContent='::-webkit-scrollbar{display:none!important;width:0!important}*{scrollbar-width:none!important}'; document.head.appendChild(st); document.getElementById('gateOk')?.click(); 1","wait":2500},
+ {"js":"document.getElementById('ksAskNo')?.click(); 1","wait":1500,"shot":"1-home"},
+ {"js":"snapTo(1); 1","wait":1500},
+ {"js":"[...document.querySelectorAll('#speed button')].find(b=>b.dataset.x==='300').click(); 1","wait":4000},
+ {"js":"document.getElementById('btnMeal').click(); 1","wait":1200,"shot":"3-meal"},
+ {"js":"document.getElementById('mealOK').click(); 1","wait":800},
+ {"js":"document.getElementById('btnBolus').click(); 1","wait":1200,"shot":"4-bolus"},
+ {"js":"document.getElementById('bolusOK').click(); 1","wait":30000},
+ {"js":"[...document.querySelectorAll('#speed button')].find(b=>b.dataset.x==='60').click(); document.getElementById('pSim').scrollTop=0; document.getElementById('readout').innerText","wait":1500,"shot":"2-sim"},
+ {"js":"snapTo(2); 1","wait":3000,"shot":"5-review"}]

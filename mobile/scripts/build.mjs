@@ -39,7 +39,52 @@ writeFileSync("www/index.html", small);
 writeFileSync("www/personen-daten.js", data);
 cpSync(resolve(site, "fonts"), "www/fonts", { recursive: true });
 cpSync(resolve(site, "lizenzen"), "www/lizenzen", { recursive: true });
-cpSync(resolve(site, "rechtliches.html"), "www/rechtliches.html");   // Datenschutz auch in der App erreichbar
+/* Rechtsseite der Website, ergaenzt um die Bibliotheken, die nur in der App stecken (MIT
+   verlangt den Lizenztext bei Weitergabe; Cordova-Teile von Capacitor: Apache-2.0, liegt schon bei). */
+const LIBS = [
+  ["Capacitor (Core und iOS)", "@capacitor/ios", "Drifty Co."],
+  ["Capacitor Local Notifications", "@capacitor/local-notifications", "Ionic"],
+  ["Capacitor Bluetooth LE", "@capacitor-community/bluetooth-le", "Capacitor plugin for Bluetooth Low Energy"],
+];
+for (const [, pkg] of LIBS) cpSync(resolve("node_modules", pkg, "LICENSE"), `www/lizenzen/MIT-${pkg.split("/").pop()}.txt`);
+const libsHtml = `<h3>Bibliotheken der iPhone-App</h3>
+    <p>${LIBS.map(([name, pkg, who]) => `${name} (© ${who}), MIT: <a href="lizenzen/MIT-${pkg.split("/").pop()}.txt">Lizenz</a>`).join("; ")}. Darin enthaltene Teile von Apache Cordova stehen unter der <a href="lizenzen/Apache-2.0.txt">Apache License 2.0</a>.</p>
+
+    <h3>Schriften</h3>`;
+const legal = readFileSync(resolve(site, "rechtliches.html"), "utf8");
+if (legal.split("<h3>Schriften</h3>").length !== 2) throw new Error("rechtliches.html: Anker <h3>Schriften</h3> nicht genau einmal, Bibliotheken nicht eingetragen");
+// Im CI darf keine App ohne Impressum entstehen (AUDIT.md K1); lokal reicht der Platzhalter.
+if (process.env.CI && legal.includes("fehlt: NEBEL_IMPRESSUM")) throw new Error("rechtliches.html: Impressum fehlt, NEBEL_IMPRESSUM_* nicht gesetzt");
+/* Datenschutz fuer die App statt fuer die Website (AUDIT.md M1): kein GitHub Pages, kein
+   Browser, Bezug ueber Apple, App-eigene Speicher. Jeder Anker genau einmal, sonst Abbruch. */
+const APP_LEGAL = [
+  ["<h3>Schriften</h3>", libsHtml],
+  ["Impressum, Datenschutz und woher die Teile dieser Seite stammen.", "Impressum, Datenschutz und woher die Teile dieser App stammen."],
+  ["Die Seite ist nicht bestimmt", "Die App ist nicht bestimmt"],
+  ["Kurz: Diese Seite setzt keine Cookies, enthält kein Tracking und lädt nichts von Dritten nach, auch keine Schriften. Was du in der Simulation tust, bleibt in deinem Browser.",
+   "Kurz: Die App hat kein Konto, keine Werbung, kein Tracking und lädt nichts aus dem Internet nach. Was du in der Simulation tust, bleibt auf deinem iPhone."],
+  [/<h3>Bereitstellung über GitHub Pages<\/h3>\s*<p>[\s\S]*?<\/p>/, `<h3>Bezug über den App Store</h3>
+    <p>Die App bekommst du über Apples App Store (in der EU: Apple Distribution International Ltd., Hollyhill Industrial Estate, Hollyhill, Cork, Irland). Für Download, Updates und dein Apple-Konto ist Apple selbst verantwortlich, nach der <a href="https://www.apple.com/de/legal/privacy/">Datenschutzrichtlinie von Apple</a>. Ich erhalte von Apple nur zusammengefasste Zahlen ohne Bezug zu dir, etwa wie oft die App geladen wurde, und Absturzberichte nur, wenn du in den iPhone-Einstellungen das Teilen mit App-Entwicklern erlaubt hast.</p>
+    <p>Links zur Website oder zu GitHub öffnen deinen Browser. Dort gelten die Angaben des jeweiligen Anbieters; die Website läuft über GitHub Pages (GitHub B.V., Amsterdam), Einzelheiten in der Datenschutzerklärung der Website.</p>`],
+  ["<h3>Speicherung in deinem Browser</h3>", "<h3>Speicherung auf deinem iPhone</h3>"],
+  ["Die Seite legt im lokalen Speicher deines Browsers (localStorage) einige Einträge ab", "Die App legt in ihrem eigenen Speicher auf dem iPhone einige Einträge ab"],
+  ["Die englische Fassung nutzt eigene Einträge mit <code>nebel.en.</code> vorne. ", ""],
+  ["alles zusammen löschst du über die Website-Daten deines Browsers. Die Exporte als CSV und JSON entstehen ebenfalls nur auf deinem Gerät.",
+   "alles zusammen löschst du, indem du die App vom iPhone entfernst."],
+  [/(dann misst die App deinen Ruhepuls am Gurt\.<\/p>)/, `$1
+    <p>Außerdem legt die App auf dem Gerät ab: die Kennung des zuletzt verbundenen Pulsgurts, damit er sich von selbst wieder verbindet (<code>nebel.hr.device</code>), auf der Seite „Pulsgurt prüfen“ die Zahl der Pulswerte je Minute der letzten Stunde (<code>nebel.hr.counts</code>), ob du Alarme willst (<code>nebel.alarme.v1</code>) und, wenn das Gurtsignal abreißt, einen Zwischenstand mit deinen Eingaben, bis die Lücke aus Health gefüllt ist, höchstens drei Tage (<code>nebel.gap.v1</code>). Für Widget und Live-Aktivität liegt der aktuelle simulierte Wert mit Namen der Person und deinem Pulswert im gemeinsamen Speicher von App und Widget. Wecker und Mitteilungen plant iOS auf dem Gerät; sie enthalten nur simulierte Werte. Rechtsgrundlage ist auch hier § 25 Abs. 2 Nr. 2 TDDDG. Die Erlaubnis für Bluetooth, Health, Mitteilungen und Wecker kannst du jederzeit in den iPhone-Einstellungen zurücknehmen.</p>`],
+  ["Die Seite fragt", "Die App fragt"],
+  ["die Zugriffsdaten liegen bei GitHub.", "die Daten zum Laden der App liegen bei Apple."],
+  ["das passiert erst beim Rechnen im Browser", "das passiert erst beim Rechnen auf dem Gerät"],
+  [/Stand dieser Seite: [\d.]+/, "Stand der App-Fassung: 07.12.2026"],   // bei Textaenderungen in APP_LEGAL nachziehen
+];
+let appLegal = legal;
+for (const [find, repl] of APP_LEGAL) {
+  const n = typeof find === "string" ? appLegal.split(find).length - 1 : (appLegal.match(new RegExp(find, "g")) || []).length;
+  if (n !== 1) throw new Error(`rechtliches.html: Anker ${String(find).slice(0, 50)} kommt ${n}-mal vor, App-Fassung nicht gebaut`);
+  appLegal = appLegal.replace(find, typeof find === "string" ? () => repl : repl);
+}
+writeFileSync("www/rechtliches.html", appLegal);   // Datenschutz auch in der App erreichbar
 
 /* belt.js: der Bluetooth-Teil als Skript fuer index.html (window.NebelBelt) und fuer puls.html. */
 await build({

@@ -11,7 +11,11 @@ const CSS = `
 /* ── nebel. App (mobile/scripts/app-patches.mjs) ── */
 .page > .inner{padding-top:env(safe-area-inset-top); padding-bottom:calc(1px + env(safe-area-inset-bottom))}
 #gate .glang, #gate .legal, .eyebrow:has(+ #story), #story, .row2:has(#btnCsv),
-.field:has(#langSeg), .field:has(#langSeg) + .hint{display:none}`;
+.field:has(#langSeg), .field:has(#langSeg) + .hint{display:none}
+/* Unscharfe Zahl bei tiefen Werten: WebKit verwirft die gefilterte Ebene beim Scrollen
+   der Seite und zeichnet sie nach einem Seitenwechsel mit alten Resten neu (Zahl weg,
+   graue Flecken, lila Haarstrich; iPhone 07.12.2026). Eigene feste Ebene verhindert das. */
+.readout{will-change:filter; transform:translateZ(0); -webkit-backface-visibility:hidden; backface-visibility:hidden; caret-color:transparent}`;
 
 const NIGHT_SHEET = `<!-- ══════════ SHEET: NACHT (App) ══════════ -->
 <div class="sheet" id="sheetNight"><div class="panel">
@@ -289,7 +293,9 @@ export const PATCHES = [
   [".page > .inner{width:100%; max-width:460px; padding:0 20px 1px; align-self:flex-start; min-height:100%}",
    (m) => m + CSS],
   ['<p class="legal"><a href="rechtliches.html">Impressum · Datenschutz · Lizenzen</a> · <a href="en/" lang="en" hreflang="en">English</a></p>',
-   '<p class="legal"><a href="rechtliches.html">Impressum · Datenschutz · Lizenzen</a> · <a href="puls.html">Pulsgurt-Test</a></p>', 2],
+   '<p class="legal"><a href="rechtliches.html">Impressum · Datenschutz · Lizenzen</a> · <a href="puls.html">Pulsgurt prüfen</a></p>', 2],
+  // App-Prüfung 2.3.10: in der App keine Browser-Begriffe
+  ["Gespeichert wird nur in diesem Browser.", "Gespeichert wird nur auf diesem iPhone."],
 
   // Oberflaeche: Alarmknopf, Gurtzeile in der Bewegungskarte, Nachtblatt, Hinweis im Reality-Blatt
   ['<button class="btn soft wide" id="btnSleep">Schlafen gehen</button>',

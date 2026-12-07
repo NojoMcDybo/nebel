@@ -41,8 +41,12 @@ jobs:
       - run: npm ci
       - name: py-mgipsim holen (festgehaltener Stand, geprueft)
         run: npm run oracle:fetch
-      - name: Seite bauen (liefert Parametersaetze, Schriften, Lizenztexte)
+      - name: Seite bauen (liefert Parametersaetze, Schriften, Lizenztexte, Rechtsseite)
         run: npm run viewer
+        env:   # sonst steht in der Rechtsseite der App „[Name fehlt]“
+          NEBEL_IMPRESSUM_NAME: ${{ vars.NEBEL_IMPRESSUM_NAME }}
+          NEBEL_IMPRESSUM_ANSCHRIFT: ${{ vars.NEBEL_IMPRESSUM_ANSCHRIFT }}
+          NEBEL_IMPRESSUM_EMAIL: ${{ vars.NEBEL_IMPRESSUM_EMAIL }}
       - uses: actions/upload-artifact@v4
         with:
           name: engine-site

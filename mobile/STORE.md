@@ -45,7 +45,7 @@ Was drin ist:
 • Ganzer Alltag auf Wunsch: Stress, Unterzucker beim Einkaufen, Katheterknick, schlechte Nächte
 • Daily Dose of T1D: jeden Tag eine neue Person, ein Versuch, eine Karte zum Teilen
 • Pulsgurt per Bluetooth: Dein eigener Puls bewegt die simulierte Person mit
-• Alarme bei zu tiefen oder zu hohen Werten, auch nachts, wie bei einem echten Sensor
+• Alarme bei zu tiefen oder zu hohen simulierten Werten, auch nachts, wie bei einem echten Sensor
 • Widget und Live-Aktivität auf dem Sperrbildschirm
 
 Was nicht drin ist:
@@ -75,6 +75,8 @@ Alles „Keine“, außer **Medizinische oder behandlungsbezogene Informationen:
 ## Hinweise für die Prüfung (App Review Information)
 
 Kein Login nötig. Beim ersten Start erscheint ein Hinweis (Lernwerkzeug, kein Medizinprodukt); danach eine Person wählen und die Simulation läuft.
+
+Native features beyond the web version: home-screen widget and Live Activity (lock screen and Dynamic Island) showing the simulated value; Bluetooth heart-rate strap that keeps working with the screen locked; Apple Health read-out of heart rate; AlarmKit alarms and local notifications for simulated night lows. They switch on in real-time mode (speed 1x, "Echtzeit").
 
 nebel. is an educational simulator of type 1 diabetes for family and friends. All persons are fictional. The app does not accept real glucose or insulin values and never calculates doses.
 
@@ -110,7 +112,12 @@ gh secret set ASC_KEY_P8 -R NojoMcDybo/nebel < Pfad\zu\AuthKey_944656J8VB.p8
 
 - App-Eintrag angelegt: „nebel. – Diabetes-Simulator“, Apple-ID 6843185732, Deutsch, SKU `nebel-ios`, Version 1.0 in Vorbereitung.
 - Eingetragen: Werbetext, Beschreibung, Schlüsselwörter, Support-/Marketing-URL, Copyright „2026 Noah Dybowski“, Untertitel, Kategorien Bildung + Gesundheit und Fitness, Datenschutz-URL, Datenschutz „Keine Daten erfasst“ (gesichert, noch nicht „Veröffentlichen“ geklickt).
-- Offen in App Store Connect: Händlerstatus (EU, Digital Services Act); Altersfreigabe; Kontakt und Hinweise für die Prüfung; Preise und Verfügbarkeit; Bildschirmfotos; Build wählen.
+- Erledigt (05.12.): Altersfreigabe 16+; Preis gratis; Verfügbarkeit 174 Regionen, alle außer China-Festland (bräuchte AIGC- und Sicherheitsnachweise), künftige Länder automatisch; Kontakt und Hinweise für die Prüfung; 5 Bildschirmfotos 1206 × 2622 (6,3 Zoll, Apple verlangt inzwischen dieses Format) in `store-bilder/`, erzeugt mit `store-bilder/shoot.mjs` (headless Chrome, `--remote-debugging-port=9333`, `www/` über `python -m http.server 8765`).
+- TestFlight: intern Noah, Tim, Kolja; externe Gruppe „Freunde“ wartet auf Beta-Prüfung, öffentlicher Link https://testflight.apple.com/join/HffA9J6Q (geht nach der Freigabe).
+- Erledigt (07.12.): Medizinprodukt-Angabe „nein“ (Seite App-Prüfungsrichtlinien); App-Datenschutz veröffentlicht; Build 44 der Version 1.0 zugeordnet.
+- Inhaltsrechte (07.12.): „Ja, Inhalte Dritter, Rechte vorhanden“ (Personenwerte aus py-mgipsim unter GPL-3.0 mit Zustimmung der Autoren, Schriften).
+- Händlerstatus (07.12.): „kein Händler“ (Geschäftliches → Compliance-Anforderungen einhalten; gilt fürs ganze Konto, bei Bezahl-Apps auf Händler wechseln).
+- Version 1.0 (Build 44) im Übermittlungsentwurf, „Bereit zur Übermittlung“, Freigabe automatisch nach Prüfung. Offen: „Zur Prüfung übermitteln“ auf Nojos Wort.
 
 ## Ablauf
 
