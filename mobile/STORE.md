@@ -117,7 +117,8 @@ gh secret set ASC_KEY_P8 -R NojoMcDybo/nebel < Pfad\zu\AuthKey_944656J8VB.p8
 - Erledigt (07.12.): Medizinprodukt-Angabe „nein“ (Seite App-Prüfungsrichtlinien); App-Datenschutz veröffentlicht; Build 44 der Version 1.0 zugeordnet.
 - Inhaltsrechte (07.12.): „Ja, Inhalte Dritter, Rechte vorhanden“ (Personenwerte aus py-mgipsim unter GPL-3.0 mit Zustimmung der Autoren, Schriften).
 - Händlerstatus (07.12.): „kein Händler“ (Geschäftliches → Compliance-Anforderungen einhalten; gilt fürs ganze Konto, bei Bezahl-Apps auf Händler wechseln).
-- Version 1.0 (Build 44) im Übermittlungsentwurf, „Bereit zur Übermittlung“, Freigabe automatisch nach Prüfung. Offen: „Zur Prüfung übermitteln“ auf Nojos Wort.
+- 07.12. abends: 7 neue Bildschirmfotos mit Text im Bild (Stil Papier rot, `store-bilder/text/`, erzeugt mit `node store-bilder/rahmen/bilder.mjs`, Reihenfolge Simulation, Personen, Essen, Insulin, Daily Dose, Sperrbildschirm, Auswertung) statt der 5 alten; Build 47 statt 44 zugeordnet.
+- Version 1.0 (Build 47) im Übermittlungsentwurf, „Bereit zur Prüfung“, Freigabe automatisch nach Prüfung. Offen: „Zur Prüfung übermitteln“ auf Nojos Wort.
 
 ## Ablauf
 

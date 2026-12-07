@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Store-Bild mit Text: slide.html?v=papier|nacht|nebel&img=../2-sim.png&eye=..&h=..&s=..
+     Gerendert mit shoot.mjs bei 402x874, Faktor 3 = 1206x2622. h darf <em> fuer das Akzentwort enthalten. -->
+<html lang="de"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:J;font-weight:200 800;src:url(../../www/fonts/plus-jakarta-sans.woff2)}
+@font-face{font-family:M;font-weight:400;src:url(../../www/fonts/dm-mono-400.woff2)}
+*{margin:0;box-sizing:border-box}
+html,body{width:402px;height:874px;overflow:hidden}
+body{font-family:J,sans-serif;position:relative;background:var(--bg);color:var(--ink)}
+.papier{--bg:#EDF1F1;--ink:#0A0D0D;--ink2:#576262;--acc:#B8362B;--frame:#0A0D0D}
+.nacht{--bg:#0A0D0D;--ink:#E9EFEF;--ink2:#A3AEAE;--acc:#E8B44A;--frame:#262D2F}
+.nebel{--bg:#E3E9E9;--ink:#0A0D0D;--ink2:#576262;--acc:#2F6690;--frame:#0A0D0D}
+.text{position:absolute;left:30px;right:30px;top:58px;z-index:2}
+.eye{font-family:M;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink2);margin-bottom:14px}
+h1{font-size:35px;font-weight:800;line-height:1.06;letter-spacing:-.035em}
+h1 em{font-style:normal;color:var(--acc)}
+p{font-size:15.5px;line-height:1.42;color:var(--ink2);margin-top:12px;max-width:330px}
+.shot{position:absolute;left:50%;top:var(--top,268px);width:var(--w,318px);transform:translateX(-50%) rotate(var(--rot,0deg));
+  border-radius:40px;padding:7px;background:var(--frame);box-shadow:0 30px 70px rgba(10,13,13,.28),0 0 0 1px rgba(255,255,255,.06);z-index:1}
+.shot img{display:block;width:100%;border-radius:33px}
+.fog{position:absolute;inset:0;overflow:hidden;z-index:0}
+.nebel .fog::before{content:"nebel.";position:absolute;left:-30px;top:300px;font-size:200px;font-weight:800;letter-spacing:-.06em;color:#0A0D0D;opacity:.10;filter:blur(14px)}
+.nebel .fog::after{content:"";position:absolute;inset:auto -80px -120px -80px;height:420px;background:radial-gradient(closest-side,rgba(237,241,241,.95),rgba(237,241,241,0));filter:blur(10px)}
+.nacht .fog::before{content:"";position:absolute;left:-120px;right:-120px;top:420px;height:500px;background:radial-gradient(closest-side,rgba(232,180,74,.16),rgba(232,180,74,0))}
+.crop{--top:268px}
+.card .shot{border-radius:30px;padding:0;background:none;box-shadow:0 24px 60px rgba(10,13,13,.35)}
+.card .shot img{border-radius:30px}
+</style></head><body>
+<div class="fog"></div>
+<div class="text"><div class="eye" id="eye"></div><h1 id="h"></h1><p id="s"></p></div>
+<div class="shot"><img id="img" alt=""></div>
+<script>
+const q=new URLSearchParams(location.search);
+document.body.className=(q.get("v")||"papier")+" "+(q.get("k")||"");
+eye.textContent=q.get("eye")||""; h.innerHTML=q.get("h")||""; s.textContent=q.get("s")||"";
+img.src=q.get("img"); for (const k of ["top","w","rot"]) if(q.get(k)) document.body.style.setProperty("--"+k,q.get(k));
+</script></body></html>
