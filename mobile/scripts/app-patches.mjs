@@ -10,8 +10,7 @@
 const CSS = `
 /* ── nebel. App (mobile/scripts/app-patches.mjs) ── */
 .page > .inner{padding-top:env(safe-area-inset-top); padding-bottom:calc(1px + env(safe-area-inset-bottom))}
-#gate .glang, #gate .legal, .eyebrow:has(+ #story), #story, .row2:has(#btnCsv),
-.field:has(#langSeg), .field:has(#langSeg) + .hint{display:none}
+#gate .glang, #gate .legal, .eyebrow:has(+ #story), #story, .row2:has(#btnCsv){display:none}
 /* Unscharfe Zahl bei tiefen Werten: WebKit verwirft die gefilterte Ebene beim Scrollen
    der Seite und zeichnet sie nach einem Seitenwechsel mit alten Resten neu (Zahl weg,
    graue Flecken, lila Haarstrich; iPhone 07.12.2026). Eigene feste Ebene verhindert das. */
@@ -45,7 +44,8 @@ function paintApp(){
 }
 function appReality(){
   if (alarmPref() === null) askAlarms(); else alarmDirty = true;
-  if (belt.remembered()) belt.connect(false);
+  // Noch verbunden aus dem Zeitraffer: nicht doppelt verbinden, sonst zwei Pulsstroeme
+  if (belt.remembered() && beltState !== "verbunden" && beltState !== "suche") belt.connect(false);
 }
 
 /* Pulsgurt: jede Sekunde ein Wert, die Engine bekommt ein Mittel pro Minute als
@@ -284,8 +284,27 @@ NebelAlarms.onOpen(h => { if (!location.hash.includes(h)){ saveState(); location
 
 `;
 
+/* Sprache: www/index.html ist deutsch, www/en/index.html englisch (app-en.mjs). Englisch, außer
+   die Sprache der App ist Deutsch. NEBEL_DEVICE_LANG setzt SceneDelegate.swift aus iPhone-Sprache und
+   Einstellungen > nebel. > Sprache. Die Wahl in der App ("nebel.lang" = "en:de", Sprache:Systemsprache
+   beim Wählen) gilt nur, solange die Systemsprache gleich bleibt; ändert man sie in den
+   iPhone-Einstellungen, gewinnt die. <plaintext> hält den Rest der Seite an, damit sie nicht erst startet. */
+const LANG_DEVICE = 'window.NEBEL_DEVICE_LANG||navigator.language||"en"';
+const langScript = (other, go) => '<script>(function(){var d=' + LANG_DEVICE + ',p=null;' +
+  'try{p=(localStorage.getItem("nebel.lang")||"").split(":")}catch(e){}' +
+  'var l=p&&p[1]===d?p[0]:/^de/i.test(d)?"de":"en";' +
+  `if(l==="${other}"){location.replace("${go}"+location.hash);document.write("<plaintext hidden>")}})()</script>`;
+export const LANG_DE = langScript("en", "en/");
+export const LANG_EN = langScript("de", "../");
+
 /** [Anker, Ersatz, Anzahl (Standard 1)] */
 export const PATCHES = [
+  ['<meta charset="utf-8">', (m) => m + "\n" + LANG_DE],
+  // Sprachwahl in den Einstellungen gilt auch beim naechsten Start; der Spielstand ist in beiden Sprachen derselbe
+  ['wireSeg($("langSeg"), b => { if (b.dataset.href){',
+   (m) => m + ' try { localStorage.setItem("nebel.lang", (b.lang === "en" ? "en" : "de") + ":" + (' + LANG_DEVICE + ')); } catch(e){}'],
+  ['<p class="hint">Jede Sprache hat ihren eigenen Spielstand.</p>',
+   '<p class="hint">Dein Spielstand bleibt beim Wechsel erhalten. Ändern lässt sich die Sprache auch in den iPhone-Einstellungen unter nebel.</p>'],
   // Design umgeschaltet: Live-Aktivitaet gleich mitziehen
   ['try { localStorage.setItem("nebel.theme", root.dataset.theme); } catch (e) {}', (m) => m + " liveN = -1; paintLive();"],
 
@@ -329,15 +348,17 @@ export const PATCHES = [
   } else {
     if (fresh){
       $("mvName").textContent = eng.reality ? "Du planst selbst" : "Nichts geplant";`],
-  ['$("mvCancel").hidden = a.mode !== "soon";',
-   (m) => m + `
+  // Anker ohne Zeilenende: gilt fuer "soon" allein und fuer "soon" + "live" (Nachtrag 50); eingefuegt wird davor
+  ['$("mvCancel").hidden = a.mode !== "soon"',
+   (m) => `
   if (eng.reality) put("mvSrc", belted ? \`Quelle: Pulsgurt · \${beltBpmNow} bpm · \${restNow ? \`Ruhepuls \${restNow.bpm} (\${restNow.src})\` : "Ruhepuls unbekannt"}\`
     : beltState === "suche" ? "Quelle: simuliert · suche Pulsgurt …"
     : beltState === "getrennt" ? "Quelle: simuliert · " + (beltMsg || "Gurt getrennt, verbinde neu …")
     : "Quelle: simuliert" + (beltMsg ? " · " + beltMsg : ""));
   $("mvSrc").style.display = eng.reality ? "" : "none";
   $("btnBelt").style.display = eng.reality && !belted ? "" : "none";
-  $("btnRest").style.display = eng.reality ? "" : "none"; restBtnPaint();`],
+  $("btnRest").style.display = eng.reality ? "" : "none"; restBtnPaint();
+  ` + m],
   ['$("btnMove").onclick = guarded(() => {',
    (m) => m + '\n  if (eng.beltT != null){ toast("move", "Der Gurt misst deine Bewegung", null); return; }'],
 
@@ -346,6 +367,12 @@ export const PATCHES = [
   ["  if (asleep) paintNight();\n",
    (m) => m + "  if (alarmDirty || (eng.reality && eng.s.t - alarmT >= 5)) scheduleAlarms();\n"],
   ["eng.setReality(true); setAnchor();", (m) => m + " appReality();"],
+  // Zurueck aus dem Zeitraffer: Wer Reality schon hatte, kommt mit 1x direkt wieder hinein, Uhr auf jetzt
+  // gestellt. Ohne das blieb es nach dem ersten Mal bei „nur langsamer“ (realityAsked): kein Gurt, alte Uhrzeit.
+  ["eng.setReality(false); anchor = null; renderLog();", (m) => m + " realityLeft = true;"],
+  ["if (speed === 1 && !eng.reality && !realityAsked){",
+   (m) => "if (speed === 1 && !eng.reality && realityLeft) startReality();\n  else " + m],
+  ['$("realityYes").onclick = () => {', 'var realityLeft = false;\n$("realityYes").onclick = startReality;\nfunction startReality(){'],
 
   // Echtzeit: Anker speichern und beim Oeffnen vom Anker aus nachrechnen
   ["v:1, wall:Date.now(), rng:eng.rng.state(),", "v:1, wall:Date.now(), anchor, rng:eng.rng.state(),"],

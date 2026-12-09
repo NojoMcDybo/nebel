@@ -4,6 +4,7 @@
 import { build, transformSync } from "esbuild";
 import { minifyInline } from "../../engine/scripts/minify-inline.mjs";
 import { applyPatches } from "./app-patches.mjs";
+import { toEnglish } from "./app-en.mjs";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import vm from "node:vm";
@@ -35,6 +36,13 @@ if (/\/\*__[A-Z]+__\*\//.test(html)) throw new Error("index.html: Platzhalter ni
 const small = minifyInline(html, transformSync);   // wie die Website, nach der Platzhalterpruefung (Kommentare fallen weg)
 for (const m of small.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(m[1], { filename: "index.html" });
 writeFileSync("www/index.html", small);
+/* en/index.html: dieselbe Seite auf Englisch (app-en.mjs). Welche Sprache startet, entscheidet index.html selbst. */
+const en = toEnglish(html);
+if (en.missing.length) console.warn(`en: ${en.missing.length} Website-Paare ohne Treffer, bleiben deutsch:\n  ` + en.missing.map((x) => x.slice(0, 80)).join("\n  "));
+const smallEn = minifyInline(en.html, transformSync);
+for (const m of smallEn.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(m[1], { filename: "en/index.html" });
+mkdirSync("www/en", { recursive: true });
+writeFileSync("www/en/index.html", smallEn);
 
 writeFileSync("www/personen-daten.js", data);
 cpSync(resolve(site, "fonts"), "www/fonts", { recursive: true });
@@ -72,11 +80,11 @@ const APP_LEGAL = [
   ["alles zusammen löschst du über die Website-Daten deines Browsers. Die Exporte als CSV und JSON entstehen ebenfalls nur auf deinem Gerät.",
    "alles zusammen löschst du, indem du die App vom iPhone entfernst."],
   [/(dann misst die App deinen Ruhepuls am Gurt\.<\/p>)/, `$1
-    <p>Außerdem legt die App auf dem Gerät ab: die Kennung des zuletzt verbundenen Pulsgurts, damit er sich von selbst wieder verbindet (<code>nebel.hr.device</code>), auf der Seite „Pulsgurt prüfen“ die Zahl der Pulswerte je Minute der letzten Stunde (<code>nebel.hr.counts</code>), ob du Alarme willst (<code>nebel.alarme.v1</code>) und, wenn das Gurtsignal abreißt, einen Zwischenstand mit deinen Eingaben, bis die Lücke aus Health gefüllt ist, höchstens drei Tage (<code>nebel.gap.v1</code>). Für Widget und Live-Aktivität liegt der aktuelle simulierte Wert mit Namen der Person und deinem Pulswert im gemeinsamen Speicher von App und Widget. Wecker und Mitteilungen plant iOS auf dem Gerät; sie enthalten nur simulierte Werte. Rechtsgrundlage ist auch hier § 25 Abs. 2 Nr. 2 TDDDG. Die Erlaubnis für Bluetooth, Health, Mitteilungen und Wecker kannst du jederzeit in den iPhone-Einstellungen zurücknehmen.</p>`],
+    <p>Außerdem legt die App auf dem Gerät ab: die Kennung des zuletzt verbundenen Pulsgurts, damit er sich von selbst wieder verbindet (<code>nebel.hr.device</code>), auf der Seite „Pulsgurt prüfen“ die Zahl der Pulswerte je Minute der letzten Stunde (<code>nebel.hr.counts</code>), die gewählte Sprache (<code>nebel.lang</code>), ob du Alarme willst (<code>nebel.alarme.v1</code>) und, wenn das Gurtsignal abreißt, einen Zwischenstand mit deinen Eingaben, bis die Lücke aus Health gefüllt ist, höchstens drei Tage (<code>nebel.gap.v1</code>). Für Widget und Live-Aktivität liegt der aktuelle simulierte Wert mit Namen der Person und deinem Pulswert im gemeinsamen Speicher von App und Widget. Wecker und Mitteilungen plant iOS auf dem Gerät; sie enthalten nur simulierte Werte. Rechtsgrundlage ist auch hier § 25 Abs. 2 Nr. 2 TDDDG. Die Erlaubnis für Bluetooth, Health, Mitteilungen und Wecker kannst du jederzeit in den iPhone-Einstellungen zurücknehmen.</p>`],
   ["Die Seite fragt", "Die App fragt"],
   ["die Zugriffsdaten liegen bei GitHub.", "die Daten zum Laden der App liegen bei Apple."],
   ["das passiert erst beim Rechnen im Browser", "das passiert erst beim Rechnen auf dem Gerät"],
-  [/Stand dieser Seite: [\d.]+/, "Stand der App-Fassung: 07.12.2026"],   // bei Textaenderungen in APP_LEGAL nachziehen
+  [/Stand dieser Seite: [\d.]+/, "Stand der App-Fassung: 09.12.2026"],   // bei Textaenderungen in APP_LEGAL nachziehen
 ];
 let appLegal = legal;
 for (const [find, repl] of APP_LEGAL) {

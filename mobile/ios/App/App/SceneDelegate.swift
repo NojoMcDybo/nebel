@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import WebKit
 import SwiftUI
 import HealthKit
 import ActivityKit
@@ -38,6 +39,11 @@ class NebelBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(NebelHealthPlugin())
         bridge?.registerPluginInstance(NebelLivePlugin())
         bridge?.registerPluginInstance(NebelSharePlugin())
+        // Sprache fuer die Seite (index.html waehlt damit de oder en/): die beste der beiden Sprachen der App
+        // (CFBundleLocalizations) nach iPhone-Sprache und Einstellungen > nebel. > Sprache; sonst Englisch.
+        let lang = Bundle.main.preferredLocalizations.first ?? "en"
+        webView?.configuration.userContentController.addUserScript(WKUserScript(
+            source: "window.NEBEL_DEVICE_LANG = \"\(lang)\";", injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
 }
 
