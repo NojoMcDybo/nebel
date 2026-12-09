@@ -45,7 +45,13 @@ describe("planAlarms", () => {
     e.injectBolus(12);
     const lows = C.planAlarms(e, 600).filter((a) => a.kind === "low");
     expect(lows.length).toBeGreaterThan(1);
-    for (let i = 1; i < lows.length; i++) expect(lows[i].t - lows[i - 1].t).toBeGreaterThanOrEqual(30);
+    // Wer kurz ins Ziel kommt und wieder faellt, beginnt eine neue Episode: die darf sofort melden.
+    const seen = [];
+    while (e.s.t < lows.at(-1).t) { e.step(); if (!(e.s.t % 5)) seen.push({ t: e.s.t, v: e.lastSensor }); }
+    for (let i = 1; i < lows.length; i++) {
+      const back = seen.some((r) => r.t > lows[i - 1].t && r.t < lows[i].t && r.v >= C.TRAIN_LOW);
+      if (!back) expect(lows[i].t - lows[i - 1].t).toBeGreaterThanOrEqual(30);
+    }
   });
 
   it("die Planung veraendert den echten Lauf nicht", () => {
