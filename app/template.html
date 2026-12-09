@@ -27,8 +27,11 @@ document.querySelector('meta[name="theme-color"]').content = document.documentEl
 /* Bloecke bis zur Begruessung verbergen, sonst stehen sie einen Frame lang fertig da.
    Bricht das Skript ab, gibt der Fehler-Handler sie wieder frei. */
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches){
-  document.documentElement.classList.add("pre");
-  addEventListener("error", () => document.documentElement.classList.remove("pre"));
+  /* Ladebild bei jedem Oeffnen; nicht beim Neuladen innerhalb der App (Hash) oder mitten im Rundgang.
+     Die Startseite liegt dann fertig unter der Flaeche, statt sich erst hereinzubegruessen. */
+  let tourStep = null; try { tourStep = sessionStorage.getItem("nebel.tour.step"); } catch (e) {}
+  document.documentElement.classList.add(location.hash || tourStep ? "pre" : "boot");
+  addEventListener("error", () => document.documentElement.classList.remove("pre", "boot"));
 }</script>
 <style>
 /* Schriften liegen neben der Seite (fonts/), nicht bei Google: Ein Abruf von
@@ -897,6 +900,81 @@ button.fxc[aria-expanded="true"] .caret{transform:rotate(90deg)}
 /* Bis die Begruessung startet, ist der Inhalt verborgen: beim Laden (.pre)
    und auf einer Ebene, die gerade hereingezogen wird (.hold). */
 .pre .page > .inner, .page.hold > .inner{opacity:0}
+
+/* ─── Ladebild: unscharfe Flaeche, n mit rotem Punkt, senkt sich und stellt scharf ───
+   Reines CSS, laeuft ab dem ersten Bild. Das Scharfstellen wird zum Ende immer
+   langsamer; die Unschaerfe faellt erst grob, dann zoegerlich. */
+#veil{display:none}
+.boot #veil{display:grid; place-items:center; position:fixed; inset:-6%; z-index:120;
+  animation:veilSink 1.5s cubic-bezier(.3,0,.2,1) 1.55s both}
+#veil svg{width:132px; height:132px; overflow:visible; animation:markOut .83s cubic-bezier(.4,0,.2,1) 1.55s both}
+#veil path{fill:none; stroke:var(--ink); stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round;
+  stroke-dasharray:1; animation:markDraw .9s cubic-bezier(.65,.05,.3,1) both}
+#veil circle{fill:var(--low); transform-box:fill-box; transform-origin:center; animation:dotSet .42s cubic-bezier(.3,.7,.4,1) .96s both}
+@keyframes markDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes dotSet{0%{transform:scale(0)} 55%{transform:scale(1.3)} 100%{transform:scale(1)}}
+@keyframes markOut{to{transform:scale(.72) translateY(6px); opacity:0; filter:blur(8px)}}
+@keyframes veilSink{
+  0%{transform:scale(1.05); background:rgba(var(--rgb-paper),.55); backdrop-filter:blur(26px) saturate(.85); -webkit-backdrop-filter:blur(26px) saturate(.85)}
+  45%{transform:scale(1.012); background:rgba(var(--rgb-paper),.18); backdrop-filter:blur(7px) saturate(.95); -webkit-backdrop-filter:blur(7px) saturate(.95)}
+  80%{transform:scale(1.003); background:rgba(var(--rgb-paper),.04); backdrop-filter:blur(1.5px); -webkit-backdrop-filter:blur(1.5px)}
+  100%{transform:none; background:rgba(var(--rgb-paper),0); backdrop-filter:blur(0); -webkit-backdrop-filter:blur(0); visibility:hidden}}
+
+/* ─── Rundgang: Karte unten, echte App darueber, Loch im Schleier haengt am Element ─── */
+#tour{position:fixed; inset:0; z-index:110; pointer-events:none}
+#tour[hidden]{display:none}
+#tour .tblur{position:absolute; inset:0; background:rgba(var(--rgb-paper),.5); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); opacity:0; transition:opacity .5s var(--spring)}
+#tour .tblur.on{opacity:1; pointer-events:auto}
+#tour .tshield{position:absolute; inset:0; pointer-events:auto}
+#tour .tshield.off{pointer-events:none}
+#tour .thole{position:absolute; border-radius:18px; box-shadow:0 0 0 200vmax var(--scrim); opacity:0; transition:opacity .4s var(--spring)}
+#tour .thole.on{opacity:1}
+#tour .thole.glide{transition:opacity .4s var(--spring), left .45s var(--spring), top .45s var(--spring), width .45s var(--spring), height .45s var(--spring)}
+#tour .thole.ink{box-shadow:0 0 0 2.5px var(--ink), 0 0 0 200vmax var(--scrim)}
+#tour .ttouch{position:absolute; width:42px; height:42px; margin:-21px 0 0 -21px; border-radius:50%; background:rgba(var(--rgb-paper),.55); box-shadow:0 0 0 2px var(--ink), 0 6px 18px rgba(0,0,0,.25); opacity:0}
+.tcard{position:absolute; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); max-width:440px; margin:0 auto; pointer-events:auto;
+  background:var(--card); color:var(--ink); border-radius:26px; padding:16px 18px 14px; box-shadow:var(--shUp);
+  transition:background-color .45s var(--spring), color .45s var(--spring)}
+.tcard.swap{animation:tcardIn .45s var(--spring)}
+@keyframes tcardIn{from{opacity:.3; transform:translateY(14px)}to{opacity:1; transform:none}}
+.tcard .ttop{display:flex; justify-content:space-between; align-items:center; margin:0 0 6px; min-height:24px}
+.tcard .tdots{display:flex; gap:5px}
+.tcard .tdots i{width:6px; height:6px; border-radius:99px; background:var(--hair); transition:width .35s var(--spring), background .35s}
+.tcard .tdots i.on{width:18px; background:var(--ink)}
+.tcard .tey{font-family:var(--mono); font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink3)}
+.tcard .tskip{font:inherit; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; border:0; background:none; color:var(--ink3); cursor:pointer; padding:6px 2px}
+.tcard h2{font-size:19px; font-weight:800; letter-spacing:-.03em; margin:2px 0 6px; display:flex; justify-content:space-between; align-items:center; gap:10px}
+.tcard p{font-size:13.5px; line-height:1.5; color:var(--ink2); margin:0 0 4px}
+.tcard p b{color:var(--ink)}
+.tcard .legal{margin:8px 0 0}
+.tcard .tmark{display:grid; place-items:center; height:150px; border-radius:18px; background:var(--sink); margin:4px 0 14px}
+.tcard .tmark svg{width:132px; height:132px; overflow:visible}
+.tcard .tmark path{fill:none; stroke:var(--ink); stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; animation:markDraw .9s cubic-bezier(.65,.05,.3,1) both}
+.tcard .tmark circle{fill:var(--low); transform-box:fill-box; transform-origin:center; animation:dotSet .42s cubic-bezier(.3,.7,.4,1) .96s both}
+.tcard .ttick{border-radius:18px; background:var(--sink); padding:12px 16px; margin:4px 0 10px}
+.tcard .troll{height:34px; overflow:hidden; margin-top:4px}
+.tcard .troll b{display:block; height:34px; line-height:34px; font-size:21px; font-weight:800; letter-spacing:-.03em}
+.tcard .tlive{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; color:#FF7063; margin:4px 0 8px}
+.tcard .tlive::before{content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:#FF7063; margin-right:6px; animation:tblink 1s steps(2) infinite}
+@keyframes tblink{50%{opacity:.2}}
+.tcard .tnav{display:flex; gap:8px; margin-top:10px}
+.tcard .tnav button{flex:1; height:46px; border:0; border-radius:15px; font:inherit; font-weight:700; font-size:14px; cursor:pointer; background:var(--ink); color:var(--paper)}
+.tcard .tnav button:disabled{opacity:.4; cursor:default}
+.tcard .tnav .tback{flex:0 0 46px; background:var(--sink); color:var(--ink); font-size:18px}
+.tcard .tnav .talt{background:var(--sink); color:var(--ink)}
+/* Reality: die Karte kippt ins Dunkle, damit sie aus dem Ablauf heraussticht */
+.tcard.dark{background:#0A0D0D; color:#E9EFEF}
+.tcard.dark h2{font-size:23px}
+.tcard.dark p{color:#A3AEAE} .tcard.dark p b{color:#E9EFEF}
+.tcard.dark .tey{color:#FF7063}
+.tcard.dark .tdots i{background:rgba(233,239,239,.2)} .tcard.dark .tdots i.on{background:#E9EFEF}
+.tcard.dark .tnav button{background:#E9EFEF; color:#0A0D0D}
+.tcard.dark .tnav .tback{background:#262D2F; color:#E9EFEF}
+.tcard.dark .tskip{color:#7E8A8A}
+/* Waehrend des Rundgangs: Platz unter jeder Seite, damit auch das Letzte ueber die Karte scrollt;
+   bei der Personenwahl ist noch niemand ausgewaehlt */
+.touring .page > .inner{padding-bottom:380px}
+.tpick #people .bdg, .tpick #actTag, .tpick #personCard{visibility:hidden}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
 :focus-visible{outline:2.5px solid var(--ink); outline-offset:3px}
 @media (max-width:350px){.hero h1{font-size:48px} .value{font-size:72px}}
@@ -905,10 +983,13 @@ button.fxc[aria-expanded="true"] .caret{transform:rotate(90deg)}
 <body>
 <noscript><p style="position:fixed; inset:0; z-index:200; margin:0; padding:24px; background:var(--paper)">nebel. ist eine Simulation und braucht JavaScript.</p></noscript>
 
+<div id="veil" aria-hidden="true"><svg viewBox="6 4 24 24"><path pathLength="1" d="M11.25 22.5V12c0-1.4 1.1-2.5 2.5-2.5h2c2.8 0 5 2.2 5 5V22.5"/><circle cx="24.9" cy="22.6" r="1.75"/></svg></div>
+<div id="tour" hidden><div class="tblur"></div><div class="tshield"></div><div class="thole"></div><div class="ttouch"></div><div class="tcard" id="tCard" role="dialog" aria-modal="true" aria-labelledby="tH"></div></div>
+
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT" hidden>
   <div class="box">
     <div class="ghd"><h2 id="gateT">Bevor es losgeht</h2><nav class="glang" aria-label="Sprache"><b aria-current="true">DE</b><a id="gateLang" href="en/" lang="en" hreflang="en">EN</a></nav></div>
-    <p><b>nebel. ist ein Lernsystem, kein Medizinprodukt.</b> Die Werte sind simuliert und taugen nicht für Insulindosierung oder andere Therapieentscheidungen. Dafür ist dein Diabetesteam da.</p>
+    <p><b>nebel. ist ein Lernsystem, kein Medizinprodukt.</b> Die Werte sind simuliert und taugen nicht für Insulindosierung oder andere Therapieentscheidungen.</p>
     <button type="button" id="gateOk"><span class="t">Verstanden</span><span class="ck"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
     <p class="legal"><a href="rechtliches.html">Impressum · Datenschutz · Lizenzen</a></p>
   </div>
@@ -1366,6 +1447,7 @@ button.fxc[aria-expanded="true"] .caret{transform:rotate(90deg)}
     </div>
   </div>
   <p class="hint">Jede Sprache hat ihren eigenen Spielstand.</p>
+  <button class="btn line wide" id="tourAgain" type="button" style="margin-top:16px">Einführung ansehen</button>
   <div class="row2" style="grid-template-columns:1fr">
     <button class="btn okbtn" id="cfgDone" type="button"><span class="t">Fertig</span><span class="ck"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
   </div>
@@ -2825,23 +2907,235 @@ function toast(kind, text, cell){
   }
 }
 
-/* Einmaliger Hinweis: ohne Bestaetigung bleibt die App dahinter gesperrt.
-   Ohne Speicher im Browser erscheint er bei jedem Besuch. */
-const GATE_KEY = "nebel.hinweis.v1";
+/* ─── Start: Ladebild, Hinweis und Rundgang ─────────────────────
+   Beim ersten Oeffnen fuehrt ein Rundgang durch die echte App: Karten unten,
+   die App blaettert und scrollt zu jeder Stelle, ein Loch im Schleier haengt in
+   jedem Bild am Element. Schritt 1 ist der Pflichthinweis (Cinar: „nur
+   Lernsystem“ als Erstes); sein Text steht weiter in #gate und wird von dort
+   gelesen. Ohne Bestaetigung bleibt die App gesperrt, ohne Speicher im Browser
+   kommt der Hinweis bei jedem Besuch. */
+const GATE_KEY = "nebel.hinweis.v1", TOUR_KEY = "nebel.tour.v1", TOUR_STEP = "nebel.tour.step";
+const BOOT = document.documentElement.classList.contains("boot");
+const TOUR = [
+  { gate:true },
+  { page:0, target:"#people", live:true, pick:true, ey:"Startseite", h:"Wer bist du heute?", p:"Jeder Körper reagiert anders. Wähle eine Person." },
+  { page:0, target:"#homeModeSeg", live:true, ey:"Startseite", h:"Gerät oder ganzer Alltag",
+    p:"<b>Gerät:</b> Zucker, Sensor und deine Entscheidungen. <b>Ganzer Alltag:</b> dazu Unterzucker im Meeting, geknickte Katheter und Essen ohne Kohlenhydratangabe." },
+  { page:1, target:["#readout .valrow", "#behind"], ey:"Simulator", h:"Die Zahl ist eine Schätzung", p:"Der Sensor misst im Gewebe. Er hinkt dem Blut hinterher und rauscht." },
+  { page:1, target:".actions", ey:"Simulator", h:"Hier greifst du ein", p:"Kohlenhydrate schätzt du selbst. <b>Insulin wirkt später</b> als Essen, also nicht nachlegen." },
+  { page:1, target:"#speed", scroll:true, ey:"Simulator", h:"Es läuft weiter", p:"Auch wenn du woanders bist. Hier stellst du das Tempo ein." },
+  { page:1, target:'#speed [data-x="1"]', dark:true, ink:true, live1:true, ey:"Reality-Modus", h:"Ein Tag mit Typ 1. In Echtzeit.",
+    p:"Bei <b>1×</b> läuft nebel. <b>nebenbei in deinem Alltag mit</b>, eine Minute ist eine Minute." },
+  { page:1, target:"#moveCard", belt:true, ey:"Reality-Modus", h:"Pulsgurt verbinden", p:"Ein Pulsgurt bewegt die Person so, wie du dich bewegst." },
+  { page:2, path:["#pRev .statlist", "#revChart", "#pRev .chartcard.fx"], ey:"Auswertung", h:"Was passiert ist",
+    p:"Eine Vorhersage, was deine Entscheidungen bewirken. Darunter, wie sich Essen, Insulin und Bewegung aufteilen." },
+  { page:2, cfg:true, target:"#ksSeg", ey:"Einstellungen", h:"Einstellungen", p:"Einheit, Therapie, Design. Und hier schaltest du Daily Dose ein." },
+  { page:2, ks:true, ey:"Zum Schluss", h:"Daily Dose of T1D", p:"Jeden Tag eine neue Lage, für alle gleich. Wie lange bleibst du im Ziel?" },
+].filter(s => !s.belt || $("btnBelt"));      // Pulsgurt gibt es nur in der iPhone-App
+const tourEl = $("tour"), tCard = $("tCard"), tHole = tourEl.querySelector(".thole"), tTouch = tourEl.querySelector(".ttouch");
+const TS = { i:-1, aim:null, busy:0, chosen:null, replay:false, belt:null };
+const tq = s => document.querySelector(s);
+const tSleep = ms => new Promise(r => setTimeout(r, ms));
+const TOUR_LAST = TOUR.length - 1;
+
+// Ziel als Selektor oder Liste (dann die umschliessende Flaeche)
+function rectOfAny(t){
+  const rs = [].concat(t).map(tq).filter(Boolean).map(el => el.getBoundingClientRect()).filter(r => r.width || r.height);
+  if (!rs.length) return null;
+  const top = Math.min(...rs.map(r => r.top)), bottom = Math.max(...rs.map(r => r.bottom)),
+        left = Math.min(...rs.map(r => r.left)), right = Math.max(...rs.map(r => r.right));
+  return { top, bottom, left, right, width:right - left, height:bottom - top };
+}
+function tourAim(t){
+  if (String(t) !== String(TS.aim)){ tHole.classList.add("glide"); clearTimeout(tourAim._t); tourAim._t = setTimeout(() => tHole.classList.remove("glide"), 450); }
+  TS.aim = t;
+}
+function tourTrack(){
+  if (tourEl.hidden) return;
+  const r = TS.aim && rectOfAny(TS.aim);
+  tHole.classList.toggle("on", !!r);
+  if (r) Object.assign(tHole.style, { left:r.left - 8 + "px", top:r.top - 8 + "px", width:r.width + 16 + "px", height:r.height + 16 + "px" });
+  requestAnimationFrame(tourTrack);
+}
+// Scrollen mit fester Dauer; das Ziel wird jedes Bild neu bestimmt, sonst stimmt es
+// nicht, solange ein Blatt noch hereinfaehrt. scrollTop + r.top bleibt beim Scrollen gleich.
+function tourScroll(t, ms){
+  const el = tq([].concat(t)[0]), pg = el && el.closest(".page, .panel");
+  if (!pg) return Promise.resolve();
+  const cardTop = innerHeight - tCard.offsetHeight - 24;
+  const to = () => { const r = rectOfAny(t); if (!r) return pg.scrollTop;
+    const want = Math.max(70, Math.min(cardTop - r.height - 10, cardTop * .45));
+    return Math.max(0, Math.min(pg.scrollTop + r.top - want, pg.scrollHeight - pg.clientHeight)); };
+  if (quiet()){ pg.scrollTop = to(); return Promise.resolve(); }
+  const from = pg.scrollTop, t0 = performance.now(), ease = p => p < .5 ? 2*p*p : 1 - (-2*p + 2) ** 2 / 2;
+  return new Promise(res => (function f(now){ const p = Math.min(1, (now - t0) / ms);
+    pg.scrollTop = from + (to() - from) * ease(p); p < 1 ? requestAnimationFrame(f) : res(); })(t0));
+}
+function tourFinger(){
+  if (quiet()) return Promise.resolve();
+  const x = innerWidth / 2, y0 = Math.min(380, innerHeight * .5), y1 = 120;
+  return tTouch.animate([
+    { left:x + "px", top:y0 + "px", opacity:0, transform:"scale(1.3)" },
+    { left:x + "px", top:y0 + "px", opacity:1, transform:"scale(1)", offset:.15 },
+    { left:x + "px", top:y1 + "px", opacity:1, transform:"scale(1)", offset:.8 },
+    { left:x + "px", top:y1 + "px", opacity:0, transform:"scale(.8)" }], { duration:900, easing:"cubic-bezier(.4,0,.2,1)" }).finished;
+}
+// Pulsgurt-Knoepfe zeigt die App sonst erst im Reality-Modus
+function tourBelt(on){
+  const bs = [$("btnBelt"), $("btnRest")].filter(Boolean);
+  if (on && !TS.belt){ TS.belt = bs.map(b => b.style.display); bs.forEach(b => b.style.display = ""); }
+  if (!on && TS.belt){ bs.forEach((b, k) => b.style.display = TS.belt[k]); TS.belt = null; }
+}
+function tourPickClear(){
+  TS.chosen = null;
+  document.body.classList.add("tpick");
+  document.querySelectorAll("#people .pbtn").forEach(b => b.setAttribute("aria-checked", "false"));
+}
+const tourWho = id => PERSONAS.find(p => p.id === id).name;
+const tourPickBtn = () => TS.chosen || TS.replay ? "Weiter mit " + tourWho(TS.chosen || personId) : "Wähle eine Person aus";
+$("people").addEventListener("click", e => {
+  const b = e.target.closest(".pbtn[data-id]"); if (!b || tourEl.hidden || !TOUR[TS.i].pick) return;
+  TS.chosen = b.dataset.id;
+  const n = tCard.querySelector(".tnext"); n.textContent = tourPickBtn(); n.disabled = false;
+});
+const KS_LAGEN = () => [{ id:"schwanger", week:24 }, { id:"hitze" }, { id:"alkohol" }, { id:"kurznacht" }, { id:"luteal" }, { id:"normal" }].map(ksModeTxt);
+function tourTicker(){
+  const roll = tCard.querySelector(".troll > div"), n = KS_LAGEN().length; let k = 0;
+  if (!roll || quiet()) return;
+  const iv = setInterval(() => {
+    if (!roll.isConnected) return clearInterval(iv);
+    k++; roll.style.transition = "transform .55s var(--spring)"; roll.style.transform = `translateY(${-k * 34}px)`;
+    if (k === n) setTimeout(() => { roll.style.transition = "none"; roll.style.transform = "none"; k = 0; }, 600);
+  }, 1500);
+}
+// Beispieltag in der echten Daily-Dose-Ansicht: so sieht ein gespielter Tag hinterher aus
+function tourExampleDay(){
+  const bump = (t, c, w) => Math.exp(-(((t - c) / w) ** 2)), g = [], s = [];
+  for (let i = 0; i < 288; i++){ const t = i * 5;
+    g.push(125 + 70*bump(t, 120, 70) + 95*bump(t, 330, 80) - 60*bump(t, 520, 45) + 80*bump(t, 720, 90) + 12*Math.sin(t / 50));
+    s.push(i % 3 ? 0 : Math.max(40, (g[i - 2] || g[i]) + Math.sin(i * 7.3) * 7)); }
+  const stripe = [...Array(24)].map((_, h) => { const w = g.slice(h*12, h*12 + 12); return Math.min(...w) < 70 ? "l" : Math.max(...w) > 180 ? "h" : "o"; }).join("");
+  ksShowCard({ nr:42, datum:KS_TODAY.date, tir:68, low:3.1, avg:142, cv:31, decisions:14, emergencies:0, stripe,
+    person:"Patient_10", mode:{ id:"schwanger", week:24 }, pen:false, curve:{ g, s } });
+  $("ksDate").textContent = "Beispieltag";
+  tq("#ksCard .box").scrollTop = 0;
+}
+
+function tourCard(s, i){
+  const gate = $("gate"), first = TS.replay ? 1 : 0;
+  const h = s.gate ? $("gateT").textContent : s.h;
+  const p = s.gate ? gate.querySelector(".box > p:not(.legal)").innerHTML : s.p;
+  const vis = el => el && getComputedStyle(el).display !== "none";        // die App blendet Sprache und Recht aus
+  const lang = s.gate && vis(gate.querySelector(".glang")) ? gate.querySelector(".glang").outerHTML.replace(' id="gateLang"', "") : "";
+  const legal = s.gate && vis(gate.querySelector(".legal")) ? gate.querySelector(".legal").outerHTML : "";
+  const skip = !s.gate && i < TOUR_LAST;
+  const next = s.gate ? $("gateOk").querySelector(".t").textContent : s.pick ? tourPickBtn() : s.ks ? "Heute spielen" : "Weiter";
+  const lagen = KS_LAGEN();
+  tCard.className = "tcard swap" + (s.dark ? " dark" : "");
+  tCard.innerHTML = `<div class="ttop"><div class="tdots">${TOUR.slice(first).map((_, k) => `<i class="${k + first === i ? "on" : ""}"></i>`).join("")}</div>
+      ${skip ? '<button class="tskip" type="button">Überspringen</button>' : `<span class="tey">${s.ey || ""}</span>`}</div>
+    ${skip ? `<div class="tey">${s.ey || ""}</div>` : ""}
+    ${s.gate ? `<div class="tmark">${$("veil").innerHTML}</div>` : ""}
+    ${s.ks ? `<div class="ttick"><span class="tey">Heute vielleicht</span><div class="troll"><div>${lagen.concat(lagen[0]).map(t => `<b>${t}</b>`).join("")}</div></div></div>` : ""}
+    <h2 id="tH">${h}${lang}</h2>
+    ${s.live1 ? '<div class="tlive">LIVE · 1×</div>' : ""}<p>${p}</p>${legal}
+    <div class="tnav">${i > first ? '<button class="tback" type="button" aria-label="Zurück">‹</button>' : ""}<button class="tnext" type="button">${next}</button>${s.ks
+      ? `<button class="talt okbtn" type="button"><span class="t">Fertig</span><span class="ck">${$("cfgDone").querySelector(".ck").innerHTML}</span></button>` : ""}</div>`;
+  const q = c => tCard.querySelector(c);
+  q(".tnext").disabled = !!s.pick && !TS.chosen && !TS.replay;
+  q(".tnext").onclick = () => tourNext(true);
+  if (q(".talt")) q(".talt").onclick = () => tourNext(false);
+  if (q(".tback")) q(".tback").onclick = () => tourGo(i - 1);
+  if (q(".tskip")) q(".tskip").onclick = () => tourGo(TOUR_LAST);
+  const langA = q(".glang a"); if (langA) langA.href += "#person=" + personId;
+  if (s.ks) tourTicker();
+  q(".tnext").disabled ? q("h2").focus?.() : q(".tnext").focus({ preventScroll:true });
+}
+async function tourGo(i){
+  const my = ++TS.busy, s = TOUR[i]; TS.i = i;
+  try {
+    tourCard(s, i);
+    tourEl.querySelector(".tblur").classList.toggle("on", !!s.gate);
+    tourEl.querySelector(".tshield").classList.toggle("off", !!s.live);
+    tHole.classList.toggle("ink", !!s.ink);
+    tourAim(null);
+    if (!$("ksCard").hidden && !s.ks) ksHideCard();
+    if (!s.cfg && $("sheetCfg").classList.contains("on")) closeSheets();
+    tourBelt(!!s.belt);
+    if (s.pick && !TS.replay) tourPickClear(); else document.body.classList.remove("tpick");
+    if (s.page == null) return;
+    if (page !== s.page){ snapTo(s.page); await tSleep(650); }
+    if (my !== TS.busy) return;
+    if (s.scroll) await tourFinger();
+    if (s.cfg){
+      // Weg zeigen: Knopf oben rechts, Blatt auf, einmal durch bis Daily Dose
+      tourAim("#cfg"); await tSleep(900); if (my !== TS.busy) return;
+      if (!$("sheetCfg").classList.contains("on")) $("cfg").click();
+      tourAim(null); await tSleep(800); if (my !== TS.busy) return;   // Blatt erst ganz offen, sonst setzt sein Fokus das Scrollen zurueck
+      tq("#sheetCfg .panel").scrollTop = 0;
+    }
+    if (s.ks) return tourExampleDay();
+    const path = s.path || [s.target];
+    for (let k = 0; k < path.length; k++){
+      if (!s.path && !s.cfg) tourAim(path[k]);
+      await tourScroll(path[k], s.cfg ? 1900 : s.path ? 1300 : 550);
+      if (my !== TS.busy) return;
+      tourAim(path[k]);
+      if (k < path.length - 1){ await tSleep(1400); if (my !== TS.busy) return; }
+    }
+  } catch (err){ tourEnd(); throw err; }            // nie hinter einem haengenden Rundgang gefangen
+}
+function tourNext(yes){
+  const i = TS.i, s = TOUR[i];
+  if (s.gate){ try { localStorage.setItem(GATE_KEY, "1"); } catch(e){} }
+  if (s.pick && TS.chosen && TS.chosen !== personId){
+    // Person und Rechenkern stehen beim Start fest: neu laden und an derselben Stelle weitermachen
+    try { sessionStorage.setItem(TOUR_STEP, JSON.stringify({ i:i + 1, replay:TS.replay })); } catch(e){}
+    choosePerson(TS.chosen);
+    if (location.hash !== "#person=" + TS.chosen) try { sessionStorage.removeItem(TOUR_STEP); } catch(e){}   // Rueckfrage abgelehnt
+    return;
+  }
+  if (i < TOUR_LAST) return tourGo(i + 1);
+  // Ende: Daily Dose ja oder „Fertig“; eine schon getroffene Wahl bleibt bei „Fertig“ stehen
+  if (yes || KSD.consent === undefined){ KSD.consent = !!yes; ksSave(); }
+  try { localStorage.setItem(TOUR_KEY, "1"); } catch(e){}
+  if (yes) return tourEnd(() => ksEnter());
+  const b = tCard.querySelector(".talt");
+  if (quiet()) return tourEnd(tourToSim);
+  b.classList.add("ok");                                   // Haken zeichnet sich, wie bei den Einstellungen
+  setTimeout(() => tourEnd(tourToSim), 560);
+}
+function tourToSim(){ snapTo(1); $("pSim").scrollTo({ top:0, behavior:quiet() ? "auto" : "smooth" }); ksPaintBar(); }
+function tourEnd(after){
+  ++TS.busy;
+  if (!$("ksCard").hidden) ksHideCard();
+  if ($("sheetCfg").classList.contains("on")) closeSheets();
+  tourBelt(false); tourAim(null);
+  document.body.classList.remove("touring", "tpick");
+  tourEl.querySelector(".tshield").classList.add("off");
+  const done = () => { tourEl.hidden = true; tCard.getAnimations().forEach(a => a.cancel()); if (after) after(); };
+  if (quiet()) return done();
+  tCard.animate([{ transform:"none", opacity:1 }, { transform:"translateY(40px) scale(.96)", opacity:0 }],
+    { duration:420, easing:"cubic-bezier(.5,0,.8,.4)", fill:"forwards" }).onfinish = done;
+}
+function tourStart(i, replay){
+  TS.replay = !!replay; TS.chosen = null;
+  tourEl.hidden = false;
+  document.body.classList.add("touring");
+  requestAnimationFrame(tourTrack);
+  tourGo(i);
+}
+$("tourAgain").onclick = () => { closeSheets(); setTimeout(() => tourStart(1, true), 450); };
+
 (() => {
-  let ok = false;
-  try { ok = localStorage.getItem(GATE_KEY) === "1"; } catch(e){}
-  if (ok){ requestAnimationFrame(() => greetPage(0)); setTimeout(ksAfterGate, 0); return; }
-  const gate = $("gate"), pager = $("pager");
-  gate.hidden = false; pager.inert = true;
-  $("gateOk").onclick = () => {
-    try { localStorage.setItem(GATE_KEY, "1"); } catch(e){}
-    const done = () => { gate.hidden = true; gate.classList.remove("out"); pager.inert = false; greetPage(page); ksAfterGate(); };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
-    $("gateOk").classList.add("ok");                       // Haken zeichnet sich
-    setTimeout(() => { gate.classList.add("out"); setTimeout(done, 400); }, 480);
-  };
-  $("gateOk").focus();
+  if (BOOT) $("veil").addEventListener("animationend", e => { if (e.target === $("veil")) document.documentElement.classList.remove("boot"); });
+  let ok = false, resume = null;
+  try { ok = localStorage.getItem(GATE_KEY) === "1"; resume = JSON.parse(sessionStorage.getItem(TOUR_STEP)); sessionStorage.removeItem(TOUR_STEP); } catch(e){}
+  const show = () => { if (!BOOT) requestAnimationFrame(() => greetPage(page)); };   // mit Ladebild liegt die Seite schon fertig da
+  show();
+  if (resume) return setTimeout(() => tourStart(resume.i, resume.replay), 700);
+  if (ok){ setTimeout(ksAfterGate, 0); return; }
+  setTimeout(() => tourStart(0), BOOT ? 3050 : 400);
 })();
 
 /* Ein offenes Blatt ist ein Dialog: die Seite dahinter ruht, der Fokus geht ins
