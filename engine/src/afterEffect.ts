@@ -42,10 +42,12 @@ export const AFTER_EFFECT = {
    * Herzfrequenzreserve) [1/min]. Kalibriert an DirecNet 2005: Nachtmittel
    * 22–6 Uhr nach Nachmittagstraining 23 mg/dL tiefer (131 statt 154 mg/dL).
    * Nebel, 60 min bei 55 % um 16 Uhr, alle 20 mit behandeltem Tief: Median −23 mg/dL. Gegenprobe Taplin
-   * 2010: 20 % weniger Basal ueber 6 h gleicht das zu gut 80 % aus.
+   * 2010: 20 % weniger Basal ueber 6 h gleicht das fast ganz aus (Verhaeltnis 1,07).
+   * Bis 07.12. 0,0045; nach der Neuanpassung der Insulinwirkung (calibration.ts)
+   * neu eingestellt, sonst −25. Changelog Nachtrag 50.
    * Nachrechnung in tests/afterEffect.test.ts.
    */
-  gainPerLoadMin: 0.0045,
+  gainPerLoadMin: 0.0041,
 } as const;
 
 export type AfterEffectConstants = { readonly [K in keyof typeof AFTER_EFFECT]: number };

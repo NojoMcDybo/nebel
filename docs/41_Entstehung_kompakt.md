@@ -1,6 +1,6 @@
 # nebel. kompakt
 
-*Kurzfassung, Stand 10.11.2026.*
+*Kurzfassung, Stand 10.11.2026, nachgetragen am 07.12.2026.*
 
 ## Worum es geht
 
@@ -26,6 +26,7 @@ Fünf Dinge soll nebel. zeigen, die man von außen kaum sieht:
 - **Oktober 2026: Veröffentlichung.** Nach einer rechtlichen Einordnung und mit Zustimmung der Autoren der Referenzbibliothek ist nebel. seit dem 28.10. öffentlich, unter einer Open-Source-Lizenz und ohne kommerzielle Absicht.
 - **November 2026: Feinschliff.** Reserven und Hunger, ein abgestimmtes Bewegungssystem, die lange Nachwirkung von Sport und eine neue Wischgeste fürs iPhone. Danach mmol/L, der Modus „Ganzer Alltag“ mit Unterzucker zur falschen Zeit, der Pen als zweite Therapieform, Tagesmodi wie Hitze oder Schlafmangel, die Tageschallenge „Daily Dose of T1D“, eine iPhone-App mit echtem Puls vom Brustgurt und ein Puls, der bei harter Belastung nach oben driftet.
 - **Ende November 2026: Abgleich mit echten Mahlzeiten.** Nach dem Essen stieg der Zucker in nebel. nur etwa ein Drittel so stark wie bei echten Menschen. Ein Teil lag daran, dass das Insulin zu früh wirkte. Das ist nach Messungen korrigiert: Es wirkt jetzt am stärksten nach ein bis zwei Stunden. Der größere Teil steckt in den Parametersätzen und ist noch offen.
+- **Dezember 2026: Insulinwirkung je Person neu verteilt.** Die Parametersätze sind so nachgestellt, dass Mahlzeiten so hoch steigen wie gemessen, während Basalrate und Mahlzeitenbolus jeder Person gleich wirken. Ein Prüfstand vergleicht seitdem 15 gespielte Tage mit einem Register echter Erwachsener. Die Schwankung passt, die Zeit im Ziel ist noch zu hoch, und Unterzucker fallen häufiger und tiefer aus als vorher.
 
 ## Was die Simulation berücksichtigt
 
@@ -54,7 +55,7 @@ Nicht berücksichtigt sind Tageszeit, Stress, Krankheit, Schlaf, Alkohol und Zyk
 
 ## Grenzen
 
-nebel. zeigt Größenordnungen und Zusammenhänge. Für einen echten Menschen sagt es nichts voraus. Einige Studien, an denen kalibriert wurde, haben Kinder und Jugendliche untersucht. Manche Wirkungen fallen zu stark oder zu schwach aus, etwa bei reinem Fett oder bei der sehr starken Sportreaktion einzelner Personen. Für die eigene Therapie ist immer das Diabetesteam zuständig.
+nebel. zeigt Größenordnungen und Zusammenhänge. Für einen echten Menschen sagt es nichts voraus. Einige Studien, an denen kalibriert wurde, haben Kinder und Jugendliche untersucht. Manche Wirkungen fallen zu stark oder zu schwach aus, etwa bei reinem Fett, bei der sehr starken Sportreaktion einzelner Personen oder bei Unterzuckern am Morgen nach Alkohol. Für die eigene Therapie ist immer das Diabetesteam zuständig.
 
 ## Quellen
 

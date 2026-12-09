@@ -27,8 +27,9 @@ const MGDL = N.MGDL_PER_MMOLL;
 /* ── Nebel-Kalibrierung ──────────────────────────────────────────────
    Wo Quellwerte nachweislich nicht zur Wirklichkeit passen, korrigiert die
    Engine sie an genau einer Stelle: engine/src/calibration.ts. Derzeit die
-   Sensorverzoegerung tsub (15 -> 5 min) und die Insulinaufnahme tmaxI
-   (58–131 -> 70 min). Beleg und Begruendung stehen dort. */
+   Sensorverzoegerung tsub (15 -> 5 min), die Insulinaufnahme tmaxI
+   (58–131 -> 70 min), die Insulinwirkung je Person (kb1–kb3, seit 07.12.)
+   und die Bewegung je Koerper (p3/p4). Beleg und Begruendung stehen dort. */
 const toMgdl = (mmol) => mmol * MGDL;
 
 /* Mahlzeitentypen. slow ist der Anteil langsamer Kohlenhydrate; er trifft
@@ -61,17 +62,34 @@ const ALLTAG = [
 const TRAIN_LOW = 80, TRAIN_HIGH = 280;
 /* Nachwirkung (engine/src/afterEffect.ts): ab 3 % staerkerer Insulinwirkung
    zeigt die Karte sie an, ab 6 % sagen die Reserven „nachtanken". 45 min
-   Dauerlauf: rund 12 h sichtbar, davon gut 5 h nachtanken. */
+   Dauerlauf: rund 12 h sichtbar, davon knapp 5 h nachtanken. */
 const AFTER_SHOW = 0.03, AFTER_REFUEL = 0.06;
+/* ── Tagesmuster (beide Modi, Changelog Nachtrag 51) ──────────────────
+   Dawn: Eigenschaft der Person, von Nacht zu Nacht gleich. Bei 52 % (Pumpe,
+   Ostrovski 2019) bis 89 % (i.v., Perriello 1991, doi:10.1007/BF00404020), Beginn
+   gegen 3 Uhr, Spitze 6:40, Bedarf im Mittel +19 % bzw. +58 %. Hier: 70 % der
+   Personen, +19 bis +58 %, 3:00 bis 10:20 als Sinusbogen. Die Basalrate gleicht es
+   nicht aus: der Morgenwert steigt, ohne dass nachts etwas passiert ist. Nachts
+   3 -> 8 Uhr im Median +51 mg/dL (19-100); Campbell 1985 bei konstantem Insulin
+   98 -> 225 (doi:10.1056/NEJM198506063122302).
+   Tag-zu-Tag: Empfindlichkeit je Tag log-normal, sd 0,15. Ruan 2017 (Cambridge, n = 8,
+   12 Wochen) misst 38–79 % (doi:10.1109/TBME.2016.2590498). Vor der Mahlzeiten-
+   korrektur (Nachtrag 50) traf 0,20 den echten CV; seither steigen Mahlzeiten hoeher,
+   und 0,20 hob den CV gewissenhaft auf 43 %, 0,15 auf 41 % (echt 36). Bewusst unter
+   der Messung: das Modell reagiert auf Empfindlichkeit staerker als ein Koerper mit
+   Gegenregulation.
+   Beides NEBEL-ANNAHME in der Form, belegt in Haeufigkeit und Groesse. */
+const DAWN_SHARE = 0.7, DAWN_MIN = 0.19, DAWN_MAX = 0.58, DAWN_FROM = 3*60, DAWN_TO = 10*60 + 20, DAY_SD = 0.15;
+/* Schaetzrichtung: 63 % der Mahlzeiten werden unterschaetzt, der Fehler waechst mit
+   der Menge (Recherche B6-1). Gegessen = geschaetzt × (1,08 + 0,001·g) × Zufall; nicht
+   bei Traubenzucker und Kleinem bis 20 g. NEBEL-ANNAHME in der Form. */
+const KH_BIAS = 0.08, KH_BIAS_G = 0.001, KH_BIAS_FROM = 20;
 /* ── Achterbahn (nur im ganzen Alltag, eng.variability) ──────────────
-   Insulinempfindlichkeit wandert ueber den Tag: glatter Zufallsverlauf mit
-   Stuetzstellen alle 4 h, log-normal mit sd 0,25 (rund 25 %). Laut Ruan 2017
-   schwankt sie von Tag zu Tag um 38–79 % (doi:10.1109/TBME.2016.2590498),
-   laut Visentin 2016 und Hinshaw 2013 ohne festes Tagesmuster, je Person
-   anders (doi:10.1109/TBME.2016.2535241, doi:10.2337/db12-1759). Innerhalb
-   eines Tages bewusst darunter (NEBEL-ANNAHME): Mit fehlerfreien Boli zu
-   3 × 60 g sinkt die Zeit im Ziel ueber 60 Tage so von 93 auf 65 %
-   (sd 0,35: 52 %, sd 0,2: 73 %).
+   Insulinempfindlichkeit wandert zusaetzlich ueber den Tag: glatter Zufallsverlauf
+   mit Stuetzstellen alle 4 h, log-normal. Laut Visentin 2016 und Hinshaw 2013 ohne
+   festes Tagesmuster, je Person anders (doi:10.1109/TBME.2016.2535241,
+   doi:10.2337/db12-1759). Bis 07.12. sd 0,25 allein; jetzt 0,15 auf der
+   Tag-zu-Tag-Schwankung, zusammen wieder rund 0,25 (NEBEL-ANNAHME).
    Katheter: Laut Kanapka 2022 scheitern 3,3 % der Sets mit stundenlang hohen
    Werten, im Mittel 5,1 h ueber 250 bis zum Wechsel (doi:10.1089/dia.2021.0548);
    laut Hughes 2023 erleben 41 % mindestens einen Ausfall im Monat und merken
@@ -79,7 +97,7 @@ const AFTER_SHOW = 0.03, AFTER_REFUEL = 0.06;
    Tag, damit es in einem gespielten Tag ueberhaupt vorkommt (NEBEL-ANNAHME,
    deutlich haeufiger als in echt). Gewechselt wird nach Kanapkas Kriterium:
    2 h am Stueck ueber 250. */
-const SI_SD = 0.25, SI_KNOT = 240, OCC_PER_DAY = 0.10, OCC_LEFT = 0.1;
+const SI_SD = 0.15, SI_KNOT = 240, OCC_PER_DAY = 0.10, OCC_LEFT = 0.1;
 /* ── Pen statt Pumpe (MDI) ──────────────────────────────────────────
    Langzeitinsulin einmal am Tag. Laut Lepore 2000 ist Glargin spitzenlos,
    wirkt fast 24 h (Ende 22 ± 4 h) und gleicht der Pumpe mit fester Basalrate
@@ -97,6 +115,17 @@ const LONG_MIN = 1440, LONG_FIRST = -180;
    Boli laufen weiter. NEBEL-ANNAHME: Vorhersage als Regressionsgerade durch
    die letzten 4 Sensorwerte (Tandem: 3 der letzten 4, gegen Aussetzer). */
 const IQ_PRED = 80, IQ_LOW = 70, IQ_AHEAD = 30, IQ_MAX = 120, IQ_WIN = 150;
+/* ── Schwere Unterzuckerung (beide Modi, wach und im Schlaf) ─────────
+   Kognitive Ausfaelle ab etwa 49 mg/dL (Mitrakou 1991, doi:10.1152/ajpendo.1991.260.1.E67),
+   Bewusstlosigkeit meist erst unter 36 (Halawa 2014, Seizure). Nebel: 15 min Blut unter 40,
+   dann bewusstlos, keine eigenen Eingaben mehr. Nach HELP_MIN gibt jemand Glukagon: aus
+   ~48 mg/dL im Mittel nach 13 min auf 70 oder +20 (Rickels 2016, doi:10.2337/dc15-1498).
+   Nebel kennt kein Glukagon; die Leber liefert hier RESCUE_G Gramm Glukose direkt ins
+   Blut, Spitze nach RESCUE_TAU min (Nachbau: im Mittel 12-14 min bis 70 oder +20). Reicht es nach RESCUE_AGAIN min nicht, gibt der
+   Rettungsdienst 20 g Glukose in die Vene. Wach ab WAKE_G, danach ER_MIN Notaufnahme.
+   NEBEL-ANNAHME, docs/00 Nachtrag 51. */
+const OUT_G = 40, OUT_MIN = 15, HELP_MIN = 15, WAKE_G = 70, ER_MIN = 120,
+      RESCUE_G = 20, RESCUE_TAU = 15, RESCUE_AGAIN = 30, IV_G = 20, IV_TAU = 2;
 
 /* ── Tagesmodi: ganztaegige Zustaende, nur mit Literatur kalibriert
    (Werte, Quellen und Annahmen in docs/12_Tagesmodi.md).
@@ -139,6 +168,8 @@ const HEAT_ABS = 1.55;
    Die Spitze sinkt damit nur um 13 % statt um 41 %: Fuer die volle Senkung
    braeuchte das Modell x2,15 und alle Figuren fielen bis 18 mg/dL. Die
    Unterzuckerung ist der klinisch wichtige Befund, darum gilt er.
+   Seit 07.12. (Insulinwirkung je Person neu) fallen 6 der 9, drei bis
+   18 mg/dL; neu einstellen mit dem Alkoholmodell. Changelog Nachtrag 50.
    NEBEL-ANNAHME: Wirkung als Empfindlichkeit, nur 7 bis 13 Uhr. */
 const ALC_SI = 1.26, ALC_FROM = 7*60, ALC_TO = 13*60;
 const cleanMode = (m) => {
@@ -211,6 +242,9 @@ class Engine {
     }
     this.seed = seed;
     this.tick = 0;
+    /* Dawn haengt an der Person, nicht an der Sitzung. */
+    { const u = k => N.uniformAt(7001 + subjectIndex*13, k);
+      this.dawn = u(0) < DAWN_SHARE ? DAWN_MIN + (DAWN_MAX - DAWN_MIN) * u(1) : 0; }
 
     const basalMU = N.basalRateToMUPerMin(this.therapy.basalRateUPerH);
     this.z = N.initialState(this.p, basalMU);
@@ -300,9 +334,11 @@ class Engine {
   /* name: fuer Essen, das andere gemacht haben (Einladung) — die Menge kennt
      dann niemand, die Oberflaeche zeigt nur den Namen. */
   logMeal(gEst, type = "fast", dur = 0, fatEst, protEst, name){
+    if (this.s.emg === "out") return 0;                 // bewusstlos isst niemand
     const mt = MEAL_TYPES[type] ?? MEAL_TYPES.fast;
     /* Die geschaetzte Menge ist nicht die gegessene. Genau darum geht es. */
-    const err = Math.max(0, 1 + mt.cv * N.normalAt(this.seed + 31, this.tick));
+    const err = Math.max(0, 1 + mt.cv * N.normalAt(this.seed + 31, this.tick))
+              * (gEst > KH_BIAS_FROM && type !== "fast" ? 1 + KH_BIAS + KH_BIAS_G * gEst : 1);
     const fEst = fatEst ?? gEst * mt.fat, pEst = protEst ?? gEst * mt.protein;
     const gReal = gEst * err, fReal = fEst * err, pReal = pEst * err;
     const slowG = gReal * mt.slow, fastG = gReal - slowG;
@@ -321,6 +357,7 @@ class Engine {
   }
 
   injectBolus(U, share = 1, over = 0){
+    if (this.s.emg === "out") return;
     const t = this.s.t;
     const now = U * share, ext = U - now;
     if (now > 0) this.input.push({ kind:"bolus", t, units: now });
@@ -359,9 +396,25 @@ class Engine {
   }
 
   startActivity(inten, dur){
+    if (this.s.emg) return;
     this._beginActivity(`Bewegung ${Math.round(inten*100)} %`, inten, dur);
   }
 
+  /* Laufende Einheit jetzt beenden, weil der Wert faellt oder man nicht mehr kann.
+     Der Puls erholt sich von hier aus. */
+  stopActivity(){
+    const a = this._endActivity();
+    if (a) this.events.push({ kind:"state", t:this.s.t, sev:"ok", name:`${a.name} abgebrochen — deine Entscheidung` });
+    return a ? a.name : null;
+  }
+  _endActivity(){
+    const a = this._act, t = this.s.t;
+    if (!a) return null;
+    const prev = this.input.find(e => e.kind === "heartRate" && e.t === t && e.hk);
+    this._setHeartRate(N.kineticHeartRateTrace(t, [], this.p, prev ? prev.hk : undefined));
+    this._act = null;
+    return a;
+  }
   /* Eine Einheit beginnt JETZT — selbst gestartet oder aus dem Tagesplan. */
   _beginActivity(name, inten, dur, pat){
     const t = this.s.t, d = Math.max(2, Math.round(dur));
@@ -421,6 +474,11 @@ class Engine {
         this.events.push({ kind:"warn", t, name:a.name, inMin:a.start - t });
       }
       if (t !== a.start) continue;
+      if (this.s.emg){                                    // bewusstlos oder in der Notaufnahme
+        a.dead = true;
+        this.events.push({ kind:"state", t, sev:"warn", name:`${a.name} fällt aus` });
+        continue;
+      }
       const busy = !!this._act;
       const v = this.lastSensor, tief = v < TRAIN_LOW, hoch = v > TRAIN_HIGH;
       if (busy && !a.warn){ a.dead = true; continue; }
@@ -523,6 +581,14 @@ class Engine {
     const a = N.normalAt(this.seed + 501, k), b = N.normalAt(this.seed + 501, k + 1);
     return Math.min(2, Math.max(0.5, Math.exp(SI_SD*(a + (b - a)*sm) - SI_SD*SI_SD/2)));
   }
+  /* Tagesmuster: Tag-zu-Tag-Faktor und Dawn, rein aus t, Seed und Person. */
+  _pattern(t){
+    const day = Math.floor(t / 1440), m = t - day*1440;
+    let f = Math.exp(DAY_SD * N.normalAt(this.seed + 9002, day) - DAY_SD*DAY_SD/2);
+    if (this.dawn && m >= DAWN_FROM && m < DAWN_TO)
+      f /= 1 + this.dawn * Math.sin(Math.PI * (m - DAWN_FROM) / (DAWN_TO - DAWN_FROM));
+    return f;
+  }
   /* Tagesmodus mit Zeitfenster: nur „Morgen nach Alkohol“, nur am ersten Vormittag. */
   _modeSI(t){ return this.mode.id === "alkohol" && t >= ALC_FROM && t < ALC_TO ? ALC_SI : 1; }
   /* Anteil des Insulins, der ankommt: 0,1 bei geknicktem Katheter. */
@@ -531,13 +597,23 @@ class Engine {
     for (const o of this._occ) if (t >= o.start && (o.end == null || t < o.end)) return OCC_LEFT;
     return 1;
   }
+  /* Hilfe bei Bewusstlosigkeit: Glukose direkt ins Blut [mmol/min], Gamma-Form
+     mit Spitze nach tau, Summe g Gramm. Mitte der Minute, wie die Aufnahme sonst. */
+  _rescue(t, ev){
+    let r = 0;
+    for (const e of ev) if (e.kind === "rescue" && t >= e.t){
+      const x = (t - e.t + 0.5) / e.tau;
+      r += N.gCarbsToMmol(e.g) * x * Math.exp(-x) / e.tau;
+    }
+    return r;
+  }
   _u(t, ev){
-    const m = N.mealInputsAt(t, 1, ev), dr = this._drift(t) * this._modeSI(t);
+    const m = N.mealInputsAt(t, 1, ev), dr = this._drift(t) * this._modeSI(t) * this._pattern(t), res = this._rescue(t, ev);
     /* Insulinsensitivitaet: Fett senkt sie, Bewegung hebt sie fuer Stunden.
        siFat bleibt fuer die Zerlegung der Vorhersage getrennt. */
     return {
-      uFastCarbs: m.uFastCarbs, uSlowCarbs: m.uSlowCarbs,
-      uProteinGlucose: m.uProteinGlucose, siFat: m.siFactor, siDrift: dr,
+      uFastCarbs: m.uFastCarbs, uSlowCarbs: m.uSlowCarbs, rescue: res,
+      uProteinGlucose: m.uProteinGlucose + res, siFat: m.siFactor, siDrift: dr,
       siFactor: m.siFactor * N.afterEffectFactor(t, ev, this.p) * dr,
       uHR: N.heartRateAt(t, ev, this.p.HRrest),
       uInsulin: N.insulinInputAt(t, 1, this.pump, ev) * this._deliv(t),
@@ -563,7 +639,43 @@ class Engine {
     if (this.s.t % 1440 === 0){ this._pruneHR(); this._planDay(Math.floor(this.s.t/1440)); }
 
     this._sync();
+    this._emergency();
     if (this.s.t % 5 === 0) this._sample();
+  }
+
+  /* Schwere Unterzuckerung: 15 min unter 40 → bewusstlos → Hilfe → Notaufnahme.
+     Zustand in this.s, damit die Oberflaeche ihn mit speichert. */
+  _emergency(){
+    const s = this.s, t = s.t;
+    if (!s.emg){
+      s.lowSince = s.G < OUT_G ? (s.lowSince ?? t) : null;
+      if (s.lowSince == null || t - s.lowSince < OUT_MIN) return;
+      s.emg = "out"; s.emgAt = t; s.lowSince = null; s.helped = -1e9;
+      this._endActivity();                                  // wer umkippt, bewegt sich nicht weiter
+      this.events.push({ kind:"emg", t, sev:"lo", name:`Bewusstlos · Blut seit ${OUT_MIN} min unter ${OUT_G}` });
+      return;
+    }
+    if (s.emg === "out"){
+      if (s.helped > s.emgAt && s.G >= WAKE_G){
+        s.emg = "er"; s.emgAt = t;
+        this.events.push({ kind:"emg", t, sev:"ok", name:"Wieder wach · Notaufnahme zur Beobachtung" });
+      } else if (t - s.emgAt >= HELP_MIN && t - s.helped >= RESCUE_AGAIN){
+        const first = s.helped < s.emgAt;
+        this.input.push({ kind:"rescue", t, g: first ? RESCUE_G : IV_G, tau: first ? RESCUE_TAU : IV_TAU });
+        s.helped = t;
+        this.events.push({ kind:"emg", t, sev:"ok",
+          name: first ? "Jemand findet dich · Glukagon gespritzt" : "Rettungsdienst · Glukose in die Vene" });
+      }
+      return;
+    }
+    if (s.G < WAKE_G && t - s.helped >= RESCUE_AGAIN){        // in der Notaufnahme wird gemessen
+      this.input.push({ kind:"rescue", t, g: IV_G, tau: IV_TAU });
+      s.helped = t;
+      this.events.push({ kind:"emg", t, sev:"ok", name:"Notaufnahme · wieder tief, Glukose in die Vene" });
+    } else if (t - s.emgAt >= ER_MIN){
+      s.emg = null;
+      this.events.push({ kind:"emg", t, sev:"ok", name:"Aus der Notaufnahme entlassen" });
+    }
   }
 
   /* Alte Pulsstuetzstellen entfernen. Die Nachwirkung schaut 12 tau zurueck (afterEffect.ts),
@@ -762,7 +874,7 @@ class Engine {
       if ((t - snap.t) % stride === 0){
         full.push(toMgdl(G));
         const f = N.get(z, "D2Fast")/p.tmaxGFast * perH, sl = N.get(z, "D2Slow")/p.tmaxG * perH;
-        const pr = u.uProteinGlucose * perH;
+        const pr = (u.uProteinGlucose - u.rescue) * perH;      // Hilfe ist kein Essen
         const ft = Math.max(0, (dx2*Q2 + p.EGP0*dx3) * perH);
         fast.push(f); slow.push(sl); protein.push(pr); fat.push(ft); food.push(f + sl + pr + ft);
         insulin.push((d[3]*Q2 + p.EGP0*d[4]) * perH);

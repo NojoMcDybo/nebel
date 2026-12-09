@@ -1,6 +1,6 @@
 # nebel. in brief
 
-*Short version, as of 10 November 2026.*
+*Short version, as of 10 November 2026, updated on 7 December 2026.*
 
 ## What it is
 
@@ -26,6 +26,7 @@ nebel. wants to get five things across that are hard to see from the outside:
 - **October 2026: publication.** After a legal assessment and with the consent of the authors of the reference library, nebel. has been public since 28 October, under an open-source licence and with no commercial intent.
 - **November 2026: polish.** Reserves and hunger, a consistent exercise system, the long aftereffect of exercise and a new swipe gesture for the iPhone. Then mmol/L, the "Full daily life" mode with lows at the wrong time, the pen as a second therapy, day modes such as heat or lack of sleep, the daily challenge "Daily Dose of T1D", an iPhone app with real heart rate from a chest strap, and a heart rate that drifts upwards during hard exercise.
 - **Late November 2026: checked against real meals.** After eating, glucose in nebel. rose only about a third as much as in real people. Part of this was because insulin acted too early. That has been corrected using measurements: it now acts most strongly after one to two hours. The larger part lies in the parameter sets and is still open.
+- **December 2026: insulin action redistributed per person.** The parameter sets are adjusted so that meals rise as high as measured, while each person's basal rate and meal bolus work the same. Since then a test bench compares 15 played days with a registry of real adults. Variability matches, time in range is still too high, and lows come out more often and deeper than before.
 
 ## What the simulation takes into account
 
@@ -54,7 +55,7 @@ Not taken into account: time of day, stress, illness, sleep, alcohol and the men
 
 ## Limits
 
-nebel. shows orders of magnitude and how things connect. It predicts nothing for a real person. Some of the studies used for calibration looked at children and adolescents. Some effects come out too strong or too weak, for example pure fat or the very strong exercise response of a few people. For your own therapy, your diabetes team is always the one to ask.
+nebel. shows orders of magnitude and how things connect. It predicts nothing for a real person. Some of the studies used for calibration looked at children and adolescents. Some effects come out too strong or too weak, for example pure fat, the very strong exercise response of a few people, or lows on the morning after alcohol. For your own therapy, your diabetes team is always the one to ask.
 
 ## Sources
 

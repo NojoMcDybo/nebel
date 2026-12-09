@@ -28,7 +28,9 @@ const adapter = fs.readFileSync(path.join(root, "app/adapter.js"), "utf8");
 const Engine = globalThis.__Engine;
 
 const ok = (name, cond, info="") => console.log(`${cond ? "  OK  " : "FEHLT "} ${name}${info?"  "+info:""}`);
-const eng = new Engine(20260812, 0);
+/* Ohne Tagesmuster (Dawn, Tag-zu-Tag): fuer Pruefungen, die eine Mechanik allein ansehen. */
+const still = e => { e._pattern = () => 1; return e; };
+const eng = still(new Engine(20260812, 0));
 
 console.log("Subjekt:", eng.subjectId, "| Basal", eng.therapy.basalRateUPerH.toFixed(2), "U/h | KE", eng.therapy.carbRatioGPerU);
 ok("Startwert plausibel", eng.s.G > 70 && eng.s.G < 180, eng.s.G.toFixed(0)+" mg/dL");
@@ -143,6 +145,58 @@ for (let i=0;i<300;i++){ a.step(); b.step(); }
 ok("Fortsetzen nach Neuladen bitgleich", a.z.every((v,i) => v === b.z[i]) && a.lastSensor === b.lastSensor,
    `G ${a.s.G.toFixed(2)} / ${b.s.G.toFixed(2)} mg/dL`);
 
+/* ── Schwere Unterzuckerung: bewusstlos, Hilfe, Notaufnahme ── */
+{
+  const e = still(new Engine(20260812, 0));
+  e.acts = [];
+  e.logMeal(50, "fast", 10); e.injectBolus(50 / e.therapy.carbRatioGPerU);
+  for (let i=0;i<60;i++) e.step();
+  e.startActivity(0.25, 180);                      // drei Stunden gehen, nichts gegessen
+  let low = null;
+  while (!e.s.emg && e.s.t < 20*60){ if (e.s.G < 40 && low === null) low = e.s.t; if (e.s.G >= 40) low = null; e.step(); }
+  ok("15 min unter 40 → bewusstlos", e.s.emg === "out" && low !== null && e.s.t - low >= 15 && !e._act,
+     `ab ${fmtClock(low ?? 0)}, umgekippt ${fmtClock(e.s.t)}`);
+  const nIn = e.input.length;
+  ok("… keine eigenen Eingaben", e.logMeal(15, "fast", 5) === 0 && (e.injectBolus(2), e.startActivity(0.5, 10), e.input.length === nIn));
+  const saved = JSON.parse(JSON.stringify({ s:e.s, core:e.snapshot(), acts:e.acts, events:e.events, tick:e.tick }));
+  const out = e.s.t;
+  while (e.s.emg === "out" && e.s.t < out + 120) e.step();
+  const res = e.input.filter(x => x.kind === "rescue");
+  ok("… Hilfe nach 15 min, danach wach", res.length >= 1 && res[0].t - out === 15 && e.s.emg === "er" && e.s.G >= 70,
+     `${res.length}× Hilfe, wach um ${fmtClock(e.s.t)} bei ${e.s.G.toFixed(0)} mg/dL`);
+  const back = still(new Engine(undefined, 0));
+  Object.assign(back.s, saved.s); back.rng.setState(saved.tick); back.acts = saved.acts; back.events = saved.events; back.restore(saved.core);
+  while (back.s.t < e.s.t) back.step();
+  ok("… Fortsetzen mitten im Notfall bitgleich", back.s.emg === "er" && back.z.every((v,i) => v === e.z[i]));
+  e.acts.push({ name:"Testtraining", inten:0.6, start:e.s.t + 10, dur:40, warn:5 });
+  while (e.s.emg && e.s.t < out + 600) e.step();
+  ok("… Notaufnahme, dann geht der Tag weiter", e.s.emg === null && e.events.filter(x => x.kind === "emg" && x.sev !== "ok").length === 1
+     && e.events.some(x => x.name === "Testtraining fällt aus"), `entlassen ${fmtClock(e.s.t)}`);
+  const f = e.forecast(60, 60);
+  ok("… Hilfe zaehlt nicht als Essen", f.protein.every(v => Math.abs(v) < 1e-9));
+}
+
+/* ── Tagesmuster: Dawn je Person, Tag-zu-Tag, Schaetzrichtung (beide Modi) ── */
+{
+  const has = window.SUBJECTS.map((_, i) => new Engine(1, i).dawn);
+  ok("Dawn bei gut zwei Dritteln, +19 bis +58 %", has.filter(d => d > 0).length >= 10 && has.filter(d => d > 0).length <= 18 && has.every(d => d === 0 || (d >= 0.19 && d <= 0.58)),
+     `${has.filter(d => d > 0).length} von ${has.length}`);
+  ok("… haengt an der Person, nicht am Seed", new Engine(1, 0).dawn === new Engine(99, 0).dawn);
+  const morning = dawn => { const e = new Engine(5, 0); e.acts = []; e._planDay = () => {}; e.dawn = dawn;
+    while (e.s.t < 1440 + 8*60) e.step(); return e.s.G; };
+  const rise = morning(new Engine(5, 0).dawn) - morning(0);
+  ok("… hebt den Morgenwert ohne Essen", rise > 15, `8 Uhr +${rise.toFixed(0)} mg/dL gegen dieselbe Nacht ohne Dawn`);
+  const e = new Engine(77, 2);
+  const f = Array.from({ length: 300 }, (_, d) => e._pattern(12*60 + d*1440)), l = f.map(Math.log);
+  const m = l.reduce((a, b) => a + b, 0) / l.length, sd = Math.sqrt(l.reduce((a, b) => a + (b - m) ** 2, 0) / l.length);
+  ok("Tag-zu-Tag: jeder Tag anders, sd um 0,15", new Set(f.map(x => x.toFixed(6))).size > 290 && sd > 0.12 && sd < 0.18, "log-sd " + sd.toFixed(3));
+  ok("… auch im Standardmodus", !e.variability && e._pattern(12*60) !== e._pattern(12*60 + 1440));
+  const k = new Engine(3, 0); let big = 0, small = 0;
+  for (let i = 0; i < 400; i++){ big += k.logMeal(80, "mixed") / 80; small += k.logMeal(15, "fast") / 15; k.tick++; }
+  ok("Schaetzrichtung: grosse Mahlzeiten meist unterschaetzt, Traubenzucker nicht", big/400 > 1.12 && Math.abs(small/400 - 1) < 0.03,
+     `80 g im Mittel ×${(big/400).toFixed(2)}, 15 g ×${(small/400).toFixed(2)}`);
+}
+
 /* ── Druck auf den Sensor: live verborgen, im Rueckblick aufgedeckt ── */
 {
   const Nb = window.Nebel;
@@ -151,7 +205,7 @@ ok("Fortsetzen nach Neuladen bitgleich", a.z.every((v,i) => v === b.z[i]) && a.l
     for (let t = 1440; t < 3*1440 && ev === null; t += 5)
       if (Nb.compressionAt(Nb.NEBEL_SENSOR_V2, seed + 77, t) > 0) ev = t;
   seed--;
-  const f = new Engine(seed, 0);
+  const f = still(new Engine(seed, 0));
   f.acts = [];
   while (f.s.t < ev + 120){
     f.acts = [];   // ohne Training: sonst bestimmt ein unbehandeltes Tief den Wert, nicht der Druck
@@ -165,7 +219,7 @@ ok("Fortsetzen nach Neuladen bitgleich", a.z.every((v,i) => v === b.z[i]) && a.l
   ok("… und steht NICHT im Live-Protokoll", !f.events.some(e => /druck|gedr/i.test(e.name || "")));
   const snapF = JSON.parse(JSON.stringify(f.snapshot()));
   ok("… und ueberlebt Speichern", snapF.faults.length === f.sensorFaults.length);
-  const awake = new Engine(seed, 0); awake.acts = [];
+  const awake = still(new Engine(seed, 0)); awake.acts = [];
   while (awake.s.t < ev + 120) awake.step();          // wach: niemand liegt auf dem Arm
   ok("Wach kein Druckereignis", awake.sensorFaults.length === 0);
 }
@@ -183,7 +237,7 @@ ok("Fortsetzen nach Neuladen bitgleich", a.z.every((v,i) => v === b.z[i]) && a.l
   ok("… Patient 9 selbst bleibt unveraendert", p9.subject.BW < 70 && p9.therapy.carbRatioGPerU === 16 && !p9.derived);
   ok("… ein zweiter Aufruf haengt nichts doppelt an", deriveBodies(window.SUBJECTS, window.Nebel).filter(s => s.id === "Patient_9_Tim").length === 1);
   {
-    const ti = window.SUBJECTS.indexOf(tim), sit = rest => { const e = new Engine(7, ti); e.acts = []; e.setOwnRest(rest); const g0 = e.s.G;
+    const ti = window.SUBJECTS.indexOf(tim), sit = rest => { const e = still(new Engine(7, ti)); e.acts = []; e.setOwnRest(rest); const g0 = e.s.G;
       e._setHeartRate([{ t:e.s.t, bpm:e.beltToBody(66) }]); for (let i = 0; i < 240; i++) e.step(); return g0 - e.s.G; };
     const raw = sit(null), own = sit(66);
     ok("Gurt: roher Puls 66 senkt bei Tim im Sitzen", raw > 3, `${raw.toFixed(1)} mg/dL in 4 h`);
@@ -305,7 +359,7 @@ ok("Fortsetzen nach Neuladen bitgleich", a.z.every((v,i) => v === b.z[i]) && a.l
   ok("Drift im Rahmen, Mittel nahe 1", lo >= 0.5 && hi <= 2 && Math.abs(mean - 1) < 0.08,
      `${lo.toFixed(2)}–${hi.toFixed(2)}, Mittel ${mean.toFixed(2)}`);
   const sd = Math.sqrt(ds.reduce((a,b)=>a+Math.log(b)**2,0)/ds.length);
-  ok("Streuung wie angesetzt", sd > 0.15 && sd < 0.35, "log-sd " + sd.toFixed(2));
+  ok("Streuung wie angesetzt", sd > 0.10 && sd < 0.20, "log-sd " + sd.toFixed(2));
 
   const k = new Engine(4242, 9); k.variability = true;
   k._occ = [{ start: k.s.t, end: null }];
@@ -394,7 +448,7 @@ ok("Fortsetzen nach Neuladen bitgleich", a.z.every((v,i) => v === b.z[i]) && a.l
    Gleicher Seed, gleiche Person, gleicher Tag mit drei Mahlzeiten und
    passenden Boli nach Datensatztherapie; verglichen wird der Mittelwert. */
 {
-  const day = (mode, sub = 3) => { const e = new Engine(31, sub, false, mode); e.acts = []; let sum = 0, n = 0, lo = 999;
+  const day = (mode, sub = 3) => { const e = still(new Engine(31, sub, false, mode)); e.acts = []; let sum = 0, n = 0, lo = 999;
     const meals = { [8*60]: 60, [13*60]: 70, [19*60]: 70 };
     while (e.s.t < 7*60 + 24*60){ const g = meals[e.s.t];
       if (g){ e.logMeal(g, "fast"); e.injectBolus(g / e.therapy.carbRatioGPerU, 1, 0); }

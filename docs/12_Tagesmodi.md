@@ -29,19 +29,19 @@ Al-Qaissi 2018 (Hitze, schnelle Analoga) ließ sich in PubMed nicht finden und w
 - **Woche 9 = 1,05.** Die Höhe der ersten Spitze ist in den Quellen nicht beziffert.
 - **Kurze Nacht gilt den ganzen Tag.** Gemessen wurde am Morgen danach.
 - **Hitze gilt für heutige Insuline.** Gemessen wurde mit Normalinsulin.
-- **Alkohol: Wirkung als Empfindlichkeit, 7 bis 13 Uhr, ohne Anpassung der Basalrate** (für einen Morgen stellt niemand um). ALC_SI ist so gewählt, dass nach 60 g Frühstück mit passendem Bolus um 8 Uhr 8 der 9 Figuren unter 3,5 mmol/L fallen (5 von 6 bei Turner). Die Spitze sinkt damit nur um 13 % statt um 41 %. Für die volle Senkung bräuchte das Modell × 2,15, und dann fielen alle Figuren bis an die Modellgrenze von 18 mg/dL. Der Unterzucker ist der klinisch wichtige Befund, darum hat er Vorrang.
+- **Alkohol: Wirkung als Empfindlichkeit, 7 bis 13 Uhr, ohne Anpassung der Basalrate** (für einen Morgen stellt niemand um). ALC_SI ist so gewählt, dass nach 60 g Frühstück mit passendem Bolus um 8 Uhr 8 der 9 Figuren unter 3,5 mmol/L fallen (5 von 6 bei Turner). Die Spitze sinkt damit nur um 13 % statt um 41 %. Für die volle Senkung bräuchte das Modell × 2,15, und dann fielen alle Figuren bis an die Modellgrenze von 18 mg/dL. Der Unterzucker ist der klinisch wichtige Befund, darum hat er Vorrang. **Seit 07.12.2026 nicht mehr getroffen:** Nach der Neuverteilung der Insulinwirkung (Changelog Nachtrag 50) fallen 6 der 9 unter 3,5 mmol/L, drei davon bis an die Modellgrenze von 18 mg/dL (am 25.11. mit `tmaxI` 70: 3 von 9). ALC_SI bleibt vorerst 1,26 und wird mit dem Alkoholmodell neu eingestellt.
 
 ## Prüfung (Richtung gegenüber einem normalen Tag)
 
-Patient_4, Seed 31, drei Mahlzeiten (60/70/70 g) mit Bolus nach Datensatztherapie, 24 h, Mittelwert:
+Patient_4, Seed 31, drei Mahlzeiten (60/70/70 g) mit Bolus nach Datensatztherapie, 24 h, Mittelwert. Stand 07.12.2026, nach der Neuverteilung der Insulinwirkung (Changelog Nachtrag 50):
 
 | Modus | Mittel (mg/dL) | erwartet |
 |---|---|---|
-| normal | 151 | — |
-| Woche 12 / 16 / 34 | 132 / 85 / 209 | tiefer / am tiefsten / höher |
-| Zweite Zyklushälfte | 157 | etwas höher |
-| Nach 4 h Schlaf | 169 | höher |
-| Hitzetag | 145 | tiefer |
-| Morgen nach Alkohol | 60, tiefster Wert 21 | tiefer, mit Unterzucker |
+| normal | 167 | — |
+| Woche 12 / 16 / 34 | 141 / 99 / 235 | tiefer / am tiefsten / höher |
+| Zweite Zyklushälfte | 172 | etwas höher |
+| Nach 4 h Schlaf | 187 | höher |
+| Hitzetag | 152 | tiefer |
+| Morgen nach Alkohol | 76, tiefster Wert 18 | tiefer, mit Unterzucker |
 
 Dazu: Modus im Spielstand, fremder Modus wird nicht übernommen, unbekannte Werte werden zu „normal“, Wochen werden auf 6–40 begrenzt.

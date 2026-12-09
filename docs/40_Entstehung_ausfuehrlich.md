@@ -1,6 +1,6 @@
 # nebel. ausführlich: Entstehung, Entscheidungen und Grundlagen
 
-*Ausführliche Fassung, Stand 10.11.2026, Zeitleiste und Abschnitt 6.2 nachgetragen am 25.11.2026. Die Kurzfassung ohne Formeln steht in [nebel. kompakt](41_Entstehung_kompakt.md).*
+*Ausführliche Fassung, Stand 10.11.2026, Zeitleiste und Abschnitt 6.2 nachgetragen am 25.11. und 07.12.2026. Die Kurzfassung ohne Formeln steht in [nebel. kompakt](41_Entstehung_kompakt.md).*
 
 nebel. ist ein Typ-1-Diabetes-Simulator im Browser. Er richtet sich an Angehörige und Freunde von Menschen mit Typ-1-Diabetes und soll ihnen erfahrbar machen, was ein Tag mit dieser Krankheit verlangt: die Daueraufmerksamkeit, die Verzögerung zwischen Entscheidung und Wirkung und die Unsicherheit einer Zahl, die nie ganz stimmt. Die App läuft ohne Installation unter https://nojomcdybo.github.io/nebel/ (deutsch) und https://nojomcdybo.github.io/nebel/en/ (englisch). Quelltext und Dokumentation liegen offen unter https://github.com/NojoMcDybo/nebel.
 
@@ -57,6 +57,7 @@ Am Anfang standen ein interaktiver Prototyp (`index.html`) mit einer eigenen, ve
 | 17.11.2026 | Bewegung je Körper kalibriert, Muskelaufnahme wächst mit der Glukose, Insulin an Bord verstärkt die Bewegung. Durchsicht von Leistung, Speicher und Zugänglichkeit. Startseite mit Alltag-Schalter, Tagesplan in der Bewegungskarte, Daily Dose mit Farben und Kalender |
 | 18.11.2026 | Der Puls einer Einheit folgt einem Kinetikmodell statt einem Rechteck, harte Einheiten driften nach oben |
 | 24./25.11.2026 | Mahlzeitenanstiege gegen eine Studie geprüft: in nebel. nur rund ein Drittel des gemessenen. Insulinaufnahme nach Clamp-Daten auf 70 min, Fett-Insulinresistenz neu kalibriert. Der größere Teil der Ursache liegt in den Parametersätzen und ist offen |
+| 07.12.2026 | Insulinwirkung je Person neu verteilt: Mahlzeiten steigen jetzt so hoch wie gemessen, Basalrate und Mahlzeitenbolus jeder Person wirken gleich. Fett, Eiweiß und Nachwirkung neu eingestellt. Neuer Prüfstand gegen ein Register echter Erwachsener. Unterzucker sind seitdem häufiger und tiefer, der Alkoholmodus ist neu einzustellen |
 
 ---
 
@@ -268,7 +269,17 @@ Im November wirkten die Verläufe beim Testen schlüssig, aber nie fordernd. Ein
 
 90 min träfe das Wirkmaximum aus dem Clamp. Dann käme der Tiefpunkt aber erst nach 5,3 h, also nach dem Ende der Wirkdauer laut Fachinformation, und nach sechs Stunden wäre noch fast ein Fünftel der Wirkung übrig. Seit dem 25.11.2026 gilt deshalb 70 min, der größte Wert, der alle bisherigen Prüfungen hält: Maximum und Wirkdauer in den Grenzen der Fachinformation, nach sechs Stunden höchstens 15 % der Wirkung, und die Gegenprobe zur Nachwirkung der Bewegung (Taplin et al. 2010) bleibt erfüllt. Die Startseite sagt seitdem: „am stärksten nach ein bis zwei Stunden, vorbei nach vier bis fünf“. Die Fett-Insulinresistenz ist danach neu kalibriert (Abschnitt 6.4).
 
-Der Anstieg nach dem Essen wächst damit nur von 31 auf 41 mg/dL. Den größeren Teil der Lücke tragen die Insulinempfindlichkeiten der 20 Quellsätze. Verglichen mit den Nominalwerten, die py-mgipsim für das Hovorka-Modell führt, ist die Verteilung der Glukose ins Gewebe im Median 2,4-mal so empfindlich, ihre Verwertung dort nur ein Achtel so empfindlich. Die Glukose verteilt sich dadurch auf etwa das doppelte Volumen und steigt nach derselben Mahlzeit selbst ohne Bolus nur um 71 mg/dL. Mit den Nominalwerten steigt sie etwa so stark wie in der Studie, dafür wirkt das Insulin im Alltag zu stark. Diese Stelle ist offen. Sie braucht eine Neuanpassung je Person gegen mehrere Messungen zugleich.
+Der Anstieg nach dem Essen wächst damit nur von 31 auf 41 mg/dL. Den größeren Teil der Lücke tragen die Insulinempfindlichkeiten der 20 Quellsätze. Verglichen mit den Nominalwerten, die py-mgipsim für das Hovorka-Modell führt, ist die Verteilung der Glukose ins Gewebe im Median 2,4-mal so empfindlich, ihre Verwertung dort nur ein Achtel so empfindlich. Die Glukose verteilt sich dadurch auf etwa das doppelte Volumen und steigt nach derselben Mahlzeit selbst ohne Bolus nur um 71 mg/dL. Mit den Nominalwerten steigt sie etwa so stark wie in der Studie, dafür wirkt das Insulin im Alltag zu stark. Bis zum 07.12.2026 war diese Stelle offen.
+
+**Neuverteilung je Person (07.12.2026).** Seitdem ist der Transport ins Gewebe (`kb1`) für alle auf ein Viertel gesenkt. Je Person werden Verwertung (`kb2`) und Leberhemmung (`kb3`) so nachgestellt, dass zwei Dinge gleich bleiben: die Basalrate, die 6 mmol/L hält, und der Bolus, der die Testmahlzeit nach fünf Stunden ausgleicht. Basalrate und KE-Faktor der Datensätze bleiben damit gültig, anders wird der Verlauf dazwischen. Zwei Schranken verhindern Ausreißer: Die Leberhemmung sinkt höchstens auf die Hälfte, und 1 U erreicht den Tiefpunkt spätestens nach fünf Stunden. Bei vier Personen greift eine davon, dort wird der Transport weniger gesenkt.
+
+| | Anstieg nach 37 g (Mittel) | Gipfel | Wirkmaximum im Clamp | 1 U senkt (Median) |
+|---|---|---|---|---|
+| bis 06.12.2026 | +48 ± 17 mg/dL | | 110 min | 30 mg/dL |
+| **seit 07.12.2026** | **+100 ± 28 mg/dL** | **63 min** | **139 min** | **34 mg/dL** |
+| Messung | +105 ± 42, ohne AID 97 ± 44 | 81 ± 27 min | etwa 131 min | |
+
+Fett-Insulinresistenz, Eiweißausbeute und lange Nachwirkung sind danach neu eingestellt (Abschnitte 6.3 und 6.4). Ein neuer Prüfstand spielt alle 20 Personen 15 Tage lang durch und vergleicht mit Erwachsenen mit CGM aus dem DPV-Register (Sandig et al. 2020, [DOI](https://doi.org/10.1089/dia.2020.0019)). Die Schwankung passt jetzt (CV 35 gegen 36 bis 37 %). Die Zeit im Ziel liegt mit 83 % noch weit über den 49 bis 54 % des Registers, weil der Standardmodus keine Tagesmuster hat. Unterzucker sind häufiger und tiefer geworden (Abschnitt 11).
 
 ### 6.3 Lange Nachwirkung der Bewegung
 
@@ -278,15 +289,15 @@ Der Anstieg nach dem Essen wächst damit nur von 31 auf 41 mg/dL. Den größeren
 
 ```
 L(t)     = ∫ HRR(s) · e^(−(t−s)/600) ds      abklingende Belastungsminuten
-siFactor = siFactor_Fett · (1 + 0,0045 · L)
+siFactor = siFactor_Fett · (1 + 0,0041 · L)
 ```
 
 - **Abklingzeit 600 min** aus dem Bewegungsmodell von Dalla Man, Breton & Cobelli (2009), das die Insulinwirkung „schnell an, langsam ab“ beschreibt. Breton (2008) legte seine Werte so, dass der Unterschied nach 20 Stunden noch messbar ist.
-- **Stärke 0,0045 je Belastungsminute**, kalibriert an DirecNet: nebel. −23 mg/dL im Median.
-- **Gegenprobe Taplin et al. (2010):** 20 % weniger Basal über sechs Stunden hob den nächtlichen Tiefstwert nach Training deutlich an. In nebel. hebt dieselbe Maßnahme die Nacht um 15 mg/dL und gleicht die Nachwirkung damit zu drei Vierteln aus (Quelle allein: +29 gegen −1). Vor der langsameren Insulinaufnahme (Abschnitt 6.2) waren es 19 mg/dL; jetzt fällt ein Teil der Wirkung nach 6 Uhr.
+- **Stärke 0,0041 je Belastungsminute** (bis 06.12.2026 0,0045), kalibriert an DirecNet: nebel. −23 mg/dL im Median.
+- **Gegenprobe Taplin et al. (2010):** 20 % weniger Basal über sechs Stunden hob den nächtlichen Tiefstwert nach Training deutlich an. In nebel. hebt dieselbe Maßnahme die Nacht seit dem 07.12.2026 um 21 mg/dL und gleicht die Nachwirkung damit fast ganz aus (Quelle allein: +29 gegen −1). Vom 25.11. bis 06.12. waren es 15 mg/dL, davor 19.
 - Gerechnet mit allen 20 Personen. Wer nachmittags unter 70 mg/dL fällt, bekommt wie in DirecNet 15 g schnelle Kohlenhydrate.
 
-**Folgen.** 60 min bei 55 % der Herzfrequenzreserve machen Insulin um 14 % wirksamer. Nach 10 Stunden ist gut ein Drittel davon übrig, nach 24 Stunden knapp ein Zehntel. Die App zeigt „Nachwirkung +X %“ und, solange die Reserven unter 62 % liegen, „Reserven · nachtanken“. Nächte nach dem Training fallen jetzt öfter tief, wie in den Studien.
+**Folgen.** 60 min bei 55 % der Herzfrequenzreserve machen Insulin um 13 % wirksamer. Nach 10 Stunden ist gut ein Drittel davon übrig, nach 24 Stunden knapp ein Zehntel. Die App zeigt „Nachwirkung +X %“ und, solange die Reserven unter 62 % liegen, „Reserven · nachtanken“. Nächte nach dem Training fallen jetzt öfter tief, wie in den Studien.
 
 **Grenzen.** Beide Studien untersuchten Kinder und Jugendliche, die Modellpersonen sind Erwachsene. Die Nachwirkung wächst linear mit Dauer mal Intensität, ohne Sättigung. Sie ist eine Größenordnung, keine Dosis.
 
@@ -301,21 +312,21 @@ siFactor = siFactor_Fett · (1 + 0,0045 · L)
 **Fett senkt die Insulinempfindlichkeit.**
 
 ```
-R(t)     = 0,018 · max(0, Fett − 20 g) · Glocke(t − t_Mahlzeit)     Gipfel nach 5,5 h
+R(t)     = 0,0165 · max(0, Fett − 20 g) · Glocke(t − t_Mahlzeit)     Gipfel nach 5,5 h
 siFactor = 1/(1 + R)
 ```
 
 - Gipfel nach 5,5 h: erhöhter Insulinbedarf 5 bis 10 h nach einer fettreichen Mahlzeit (Wolpert et al. 2013), signifikante Wirkung von 4 bis 8 h (O'Connell et al. 2021).
-- Stärke kalibriert an Wolpert: 60 statt 10 g Fett verlangten rund 40 % mehr Insulin. nebel. trifft im Mittel der 20 Datensätze 1,43 (Studie 1,42).
+- Stärke kalibriert an Wolpert: 60 statt 10 g Fett verlangten rund 40 % mehr Insulin. nebel. trifft im Mittel der 20 Datensätze 1,42 (Studie 1,42).
 - **Schwelle 20 g pro Mahlzeit.** Das ist keine Physiologie, O'Connell findet keine Schwelle. Es ist ein Bezugspunkt: KE-Faktor und Basalrate sind im echten Leben auf gewöhnliches Essen eingestellt, die Studien messen dagegen Kontraste zu fast fettfreien Mahlzeiten. Ohne Schwelle hätten drei gewöhnliche Mahlzeiten das Tagesmittel einer Person von 194 auf 295 mg/dL gehoben.
 
 **Eiweiß liefert späte Glukose aus der Leber.**
 
 ```
-Rate(t) = 0,19 · Eiweiß · Erlang₃(t − t_Mahlzeit; 90 min)      direkt ins Blut
+Rate(t) = 0,114 · Eiweiß · Erlang₃(t − t_Mahlzeit; 90 min)      direkt ins Blut
 ```
 
-- Ausbeute 0,19 g Glukose je g Eiweiß, kalibriert an vier Messpunkten von Paterson et al. (2016), alle innerhalb der Konfidenzintervalle.
+- Ausbeute 0,114 g Glukose je g Eiweiß (bis 06.12.2026 0,19; mit der neuen Insulinwirkung hebt dieselbe Glukose mehr), kalibriert an vier Messpunkten von Paterson et al. (2016), alle innerhalb der Konfidenzintervalle.
 - Zeitkonstante nach der in Reviews beschriebenen Wirkung 3 bis 5 Stunden nach dem Essen (Paterson et al. 2015; Margaritis et al. 2025), denn die Daten bestimmen sie nicht.
 - Keine Schwelle. Gewöhnliches Eiweiß hebt einen Tag um etwa 15 mg/dL.
 
@@ -546,6 +557,8 @@ Die rechtlichen Texte sind eine sorgfältige Vorlage, keine Rechtsberatung. Vor 
 - **Korrekturfaktor der Datensätze** passt nicht bei jeder Person zum Modell (Verhältnis im Median 0,93, Spanne 0,37 bis 1,58). Der KE-Faktor ist noch nicht geprüft.
 - **Reines Fett** wird überschätzt, **Eiweiß in gemischten Mahlzeiten** eher unterschätzt.
 - **Lange Nachwirkung:** an Kinderstudien kalibriert, linear, ohne Sättigung.
+- **Unterzucker seit 07.12.2026 häufiger und tiefer.** Im Prüfstand behandelt die gewissenhafte Spielweise 4,2 statt 2,1 Tiefs am Tag. Am Morgen nach Alkohol fallen drei von neun Personen bis an die Modellgrenze von 18 mg/dL; der Modus ist neu einzustellen. Der Unterzucker-Term des Modells verstärkt Tiefs, das ist eine mögliche Ursache.
+- **Zeit im Ziel zu hoch.** Im Standardmodus 83 % gegen 49 bis 54 % im DPV-Register. Tagesmuster wie das Morgenhoch fehlen noch.
 - **Sensorstärken** (Drift, Zittern, Dauer und Tiefe der Druckabfälle) sind Annahmen und sollten an echten Sensorspuren geprüft werden.
 - **Leberglykogen** bleibt Kandidat für eine spätere Version, wenn Dynamik und Kopplung belegt sind.
 - **Ähnlichkeitsfragen ohne Zahlen** („Sport senkt bei mir stark, mittel, kaum“) als Weg zur passendsten Person sind geplant, nicht gebaut.

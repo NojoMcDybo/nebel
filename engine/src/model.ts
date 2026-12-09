@@ -159,8 +159,11 @@ const bisect = (
   return (a + b) / 2;
 };
 
-/** Zustand aus Insulinspiegel und Glukose, ohne Mahlzeit und ohne Bewegung. */
-const restingStateAt = (p: Parameters, G: number, basalMUPerMin: number): StateVector => {
+/**
+ * Zustand aus Insulinspiegel und Glukose, ohne Mahlzeit und ohne Bewegung.
+ * Exakt im Gleichgewicht, wenn basalMUPerMin = basalEquilibrium(p, G).
+ */
+export const restingStateAt =(p: Parameters, G: number, basalMUPerMin: number): StateVector => {
   const I = basalMUPerMin / (p.VI * p.ke);
   const si = sensitivityFactor(G, p);
   const x1 = (p.kb1 * si * I) / p.ka1;

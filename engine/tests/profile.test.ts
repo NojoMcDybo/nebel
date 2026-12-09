@@ -13,10 +13,10 @@ run("Antwortprofil", () => {
 
   it("trifft die Registry-Tabelle fuer Patient 10", () => {
     const r = prof(10);
-    expect(r.oneUnitDropMgdl).toBeCloseTo(31, -0.5);
-    expect(r.mealPeakMgdl).toBeCloseTo(186, -0.5);
-    expect(r.moderateExerciseDropMgdl).toBeCloseTo(36, -0.5);
-    expect(r.hardExerciseRiseMgdl).toBeCloseTo(18, -0.5);
+    expect(r.oneUnitDropMgdl).toBeCloseTo(32, -0.5);
+    expect(r.mealPeakMgdl).toBeCloseTo(270, -0.5);
+    expect(r.moderateExerciseDropMgdl).toBeCloseTo(39, -0.5);
+    expect(r.hardExerciseRiseMgdl).toBeCloseTo(63, -0.5);
   });
 
   it("unterscheidet die Personen in der erwarteten Richtung", () => {

@@ -118,7 +118,7 @@ Die angekommene Menge ist die exakte Faltung aus Gleichverteilung (Essdauer) und
 R(t)     = k · max(0, Fett − 20 g) · Glocke(t − t_Mahlzeit)
 Glocke(s) = (s/3τ)³ · e^(3 − s/τ)          Gipfel 1 bei s = 3τ
 siFactor = 1 / (1 + R),   si' = si(G) · siFactor
-k = 0,018 pro g,   τ = 110 min (Gipfel nach 5,5 h)   seit 25.11.2026, vorher 0,020 (Nachtrag 49)
+k = 0,0165 pro g,   τ = 110 min (Gipfel nach 5,5 h)   seit 07.12.2026 (Nachtrag 50); 25.11. 0,018, davor 0,020
 ```
 
 Der Faktor wirkt auf alle drei Insulinpfade (`kb1`, `kb2`, `kb3`). Mehrere Mahlzeiten addieren sich in `R`. Die Form `1/(1+R)` bleibt positiv und sättigt.
@@ -136,7 +136,7 @@ Der Faktor wirkt auf alle drei Insulinpfade (`kb1`, `kb2`, `kb3`). Mehrere Mahlz
 
 ```
 Rate(t) = y · Eiweiß · Erlang₃(t − t_Mahlzeit; τ)      direkt ins Plasma (Q1)
-y = 0,19 g Glukose pro g Eiweiß,   τ = 90 min (Gipfel der Rate nach 3 h, Mittel 4,5 h)
+y = 0,114 g Glukose pro g Eiweiß,   τ = 90 min (Gipfel der Rate nach 3 h, Mittel 4,5 h)   seit 07.12.2026, vorher 0,19 (Nachtrag 50)
 ```
 
 Neuer Eingang `uProteinGlucose` [mmol/min] in `dQ1/dt`. Die Glukose kommt aus der Leber, deshalb läuft sie nicht durch die Darmkompartimente.
@@ -178,27 +178,27 @@ Die Studien berichten Kohortenmittel. Kalibriert und verglichen wird deshalb am 
 
 | Studie | Szenario | Studie | Nebel, Mittel 20 | Lena | Rolle |
 |---|---|---|---|---|---|
-| Wolpert 2013 | +50 g Fett, Insulinfaktor `m` | 1,42 (einzeln 0,83–2,08) | **1,43** | 1,32 | Kalibrierung Fett |
-| Paterson 2016 | 75 g Eiweiß, 180–240 min | 0,01…1,41 | **0,93** | 1,54 | Kalibrierung Eiweiß |
-| | 75 g, 240–300 min | 0,93…2,36 | **1,26** | 2,10 | |
-| | 100 g, 180–240 min | 0,40…1,73 | **1,25** | 2,05 | |
-| | 100 g, 240–300 min | 1,04…2,41 | **1,69** | 2,81 | |
-| | 100 g, 60–120 min | −1,74…−0,71 | 0,29 | 0,46 | nicht modelliert |
-| Smart 2013 (Kinder) | +35 g Fett, nach 5 h | 2,3 | 1,54 | 1,05 | Gegenprobe |
-| | +40 g Eiweiß, nach 5 h | 2,4 | 0,63 | 0,95 | Gegenprobe |
-| | beides, nach 5 h | 5,4 | 2,24 | 2,08 | Gegenprobe |
-| | Fett, erste 90 min | gedämpft | −0,70 | −1,07 | Richtung stimmt |
+| Wolpert 2013 | +50 g Fett, Insulinfaktor `m` | 1,42 (einzeln 0,83–2,08) | **1,42** | 1,37 | Kalibrierung Fett |
+| Paterson 2016 | 75 g Eiweiß, 180–240 min | 0,01…1,41 | **0,96** | 1,37 | Kalibrierung Eiweiß |
+| | 75 g, 240–300 min | 0,93…2,36 | **1,27** | 1,85 | |
+| | 100 g, 180–240 min | 0,40…1,73 | **1,28** | 1,82 | |
+| | 100 g, 240–300 min | 1,04…2,41 | **1,69** | 2,48 | |
+| | 100 g, 60–120 min | −1,74…−0,71 | 0,30 | 0,40 | nicht modelliert |
+| Smart 2013 (Kinder) | +35 g Fett, nach 5 h | 2,3 | 2,08 | 1,54 | Gegenprobe |
+| | +40 g Eiweiß, nach 5 h | 2,4 | 0,63 | 0,84 | Gegenprobe |
+| | beides, nach 5 h | 5,4 | 2,72 | 2,30 | Gegenprobe |
+| | Fett, erste 90 min | gedämpft | −1,29 | −1,71 | Richtung stimmt |
 | O'Connell 2021 (Kinder, reines Fett) | 13 g, ab 330 min | 0,34 (0,18–0,47) | 0,00 | 0,00 | Gegenprobe |
-| | 26 g | 0,70 (0,38–0,97) | 0,96 | 0,50 | |
-| | 39 g | 1,06 (0,57–1,48) | 2,83 | 1,42 | |
-| | 51 g | 1,40 (0,75–1,95) | 4,26 | 2,10 | |
+| | 26 g | 0,70 (0,38–0,97) | 1,03 | 0,40 | |
+| | 39 g | 1,06 (0,57–1,48) | 2,98 | 1,11 | |
+| | 51 g | 1,40 (0,75–1,95) | 4,40 | 1,63 | |
 
-Die zehn Personen der App liegen beim Wolpert-Faktor zwischen 1,32 (Lena) und 1,53 (David). Das ist innerhalb der Einzelspanne der Studie.
+Stand 07.12.2026, nach der Neuverteilung der Insulinwirkung (Registry Abschnitt 7, Changelog Nachtrag 50); `k` und `y` sind dafür neu gefittet. Die zehn Personen der App liegen beim Wolpert-Faktor zwischen 1,37 (Lena) und 1,48. Das ist innerhalb der Einzelspanne der Studie.
 
 ### Lesart
 
-- **Gemischte Mahlzeiten mit Insulin**, der Normalfall der App: Nebel trifft die Erwachsenenstudie (Wolpert). Die Kinderstudie mit derselben Frage (Smart) zeigt für Fett etwa das 1,5-Fache. Beide Studien liegen in derselben Größenordnung.
-- **Reines Fett ohne Insulin** (O'Connell): Nebel überschätzt große Mengen um das 2- bis 3-Fache. Bei 13 g rechnet Nebel wegen des Bezugspunkts nichts.
+- **Gemischte Mahlzeiten mit Insulin**, der Normalfall der App: Nebel trifft die Erwachsenenstudie (Wolpert). Die Kinderstudie mit derselben Frage (Smart) zeigt für Fett etwas mehr (2,3 gegen 2,08 mmol/L, vor dem 07.12.2026 das 1,5-Fache). Beide Studien liegen in derselben Größenordnung.
+- **Reines Fett ohne Insulin** (O'Connell): Nebel überschätzt große Mengen um knapp das 3-Fache. Bei 13 g rechnet Nebel wegen des Bezugspunkts nichts.
   - Im Modell ist der Nüchternzustand empfindlich für gesenkte Insulinsensitivität: Die Basalrate ist genau auf das Gleichgewicht gefittet, schon kleine Änderungen verschieben es weit. Das bekannte Verhalten aus `model.ts` („tangentiale Nullstelle“) ist eine plausible Ursache, geprüft ist sie nicht.
   - In der App kommt Fett immer mit Kohlenhydraten (mindestens 5 g), betroffen sind also nur reine Fett-Snacks.
   - Ein Faktor `k`, der beide Studientypen trifft, existiert in diesem Modell nicht. Zwei Varianten wurden geprüft, beide ohne Erfolg:

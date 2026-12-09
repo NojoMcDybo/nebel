@@ -39,13 +39,13 @@ Die drei `.docx` im Projektwurzelverzeichnis bleiben unverändert als historisch
 | Architektur | Separates TypeScript-Modul mit Testsuite, headless lauffähig | 22.09.2026 |
 | Referenzimplementierung | py-mgipsim nur als numerisches Vergleichsorakel, kein Codeport (GPL-3.0) | 22.09.2026 |
 | Einheiten | Intern SI (mmol/L, mmol, mU), Umrechnung nur an der UI-Grenze | 22.09.2026 |
-| Circadianität | Nicht in V1 | 22.09.2026 |
+| Circadianität | Nicht in V1. Seit 07.12.2026 Dawn als Eigenschaft der Person (Nachtrag 51) | 22.09.2026, geändert 07.12.2026 |
 | Echtzeit-Modus | Kernfeature, trägt das Hauptlernziel; Sandbox läuft auf einer Kopie | 22.09.2026 |
 | Pädiatrie | Nicht in V1 — kein einsetzbarer Parametersatz vorhanden | 22.09.2026 |
 | Hunger | Bedürfnis in der Erlebnisschicht, kein 17. Zustand. Leberglykogen ist V2-Kandidat | 22.09.2026 |
 | Personen | Zehn erfundene Figuren auf zehn veröffentlichten Körpern, wählbar auf der Startseite; Standard Lena (Subjekt 10) | 26.09.2026 |
 | Eigenes Profil | Keine Werteingabe (Zweckbestimmung, DSGVO). Später Ähnlichkeits-Fragen ohne Zahlen | 26.09.2026 |
-| Nebel-Kalibrierung | `tsub` 5 min, `tmaxI` 50 min (seit 25.11.2026 70 min), zentral in `engine/src/calibration.ts` | 26.09.2026 |
+| Nebel-Kalibrierung | `tsub` 5 min, `tmaxI` 50 min (seit 25.11.2026 70 min), Insulinwirkung je Person und `p2` × 1,5 (seit 07.12.2026), zentral in `engine/src/calibration.ts` | 26.09.2026 |
 | Fett und Eiweiß | In der Engine, ohne neuen Zustand: Magenverzögerung, Fett-Insulinresistenz ab 20 g pro Mahlzeit, späte Glukose aus Eiweiß. Kalibriert an Wolpert 2013 und Paterson 2016 | 26.09.2026 |
 | Trendpfeil | Sieben feste Stufen wie Dexcom G6, mit Schrägpfeilen; dahinter die Differenz zum vorigen Wert | 26.09.2026 |
 | Veröffentlichung | Repository öffentlich, App auf GitHub Pages über eine Action. Zehn Parametersätze als eigene GPL-Datei, Schriften lokal, Impressum aus Repository-Variablen | 12.10.2026 |
@@ -71,7 +71,7 @@ Die drei `.docx` im Projektwurzelverzeichnis bleiben unverändert als historisch
 | iPhone-App | Eigenständige App im selben Repo (`mobile/`), Website bleibt unverändert; Plan in Doc 50 | 12.11.2026 |
 | Echter Puls | Einzige erlaubte echte Eingabe: Puls, nur in der App, steuert nur die Bewegung der simulierten Person, bleibt auf dem Gerät. Glukose, Insulin, Bolus weiter verboten | 12.11.2026 |
 | Einheit | Wählbar mg/dL oder mmol/L im neuen Einstellungsblatt; ohne Wahl mmol/L bei englischer Browsersprache aus GB, AU, NZ, CA, IE, ZA. Gerechnet wird weiter in mg/dL (Reddit-Feedback) | 13.11.2026 |
-| Unterzucker im Alltag | Nur im ganzen Alltag. Wach und Sensor unter 70: Zeit hält an, ein Fenster nennt die Situation (Bahn, Meeting, Kasse …) und lässt nur 15 g Traubenzucker zu. Danach 15 min sitzen, Bewegung und Schlafen gesperrt, dann erneut prüfen | 13.11.2026 |
+| Unterzucker im Alltag | Nur im ganzen Alltag. Bis 07.12.2026: Zeit hält an, ein Fenster lässt nur 15 g Traubenzucker zu, danach 15 min Sitzen. Seit 07.12.2026: nur eine kurze Nachricht unten, die man übersehen kann; die Zeit läuft weiter, was man tut, entscheidet man selbst (Nachtrag 51) | 13.11.2026, geändert 07.12.2026 |
 | Alter der Personen | Bei den vier niedrigsten Maximalpulsen bis 10 Jahre älter (Streuung von 220 − Alter), höchstens 43. Älter geben die 20 Datensätze nicht her | 13.11.2026 |
 | Bewegungsantwort | `p3`/`p4` je Körper kalibriert und Muskelaufnahme proportional zur Glukose: aus 166 mg/dL senken 45 min bei 60 % HRR im Median um 66 (Yardley 2013: −61 mit halbem Basal), aus 108 um 34; mit Bolus an Bord im Median das 1,5-Fache (Schiavon 2021); Nachwirkung 0,0045 (Registry 7 und 9) | 17.11.2026 |
 | Gerät oder ganzer Alltag | Einstellung „Simulation“, Standard „Gerät“: nur Blutzucker, Sensor, Entscheidungen. „Ganzer Alltag“ schaltet Unterzucker-Situationen und Sprüche von außen zu. So bleibt der erste Eindruck ein ruhiges Gerät | 13.11.2026 |
@@ -97,5 +97,11 @@ Die drei `.docx` im Projektwurzelverzeichnis bleiben unverändert als historisch
 | Anzeige unter dem Sensorwert | „letzter Messwert vor X min“ statt „dein Körper vor etwa …“: zeigt, wie alt die Zahl ist; die Sensorverzögerung steht weiter in den Erklärtexten | 14.11.2026 |
 | Herzfrequenz-Kinetik | Puls einer Einheit aus dem Kinetikmodell von Svendby 2016 statt als Rechteck. Intensität in der App bleibt ein Herzfrequenzziel; harte Einheiten driften nach oben, der Pulsgurt umgeht die Kinetik (Changelog Nachtrag 48) | 18.11.2026 |
 | Insulinaufnahme 70 min | `tmaxI` 50 → 70 min nach einem nachgerechneten Clamp (Heise 2017: Wirkmaximum ~131 min, Nebel vorher 91, jetzt 110) und dem Mahlzeitentest von Hirsch 2024 (Anstieg 105 ± 42 mg/dL, Nebel vorher +31, jetzt +41). Größter Wert, der Fachinformation und alle Prüfungen hält. Fett-Insulinresistenz neu gefittet (0,018). Der größere Teil des flachen Anstiegs liegt an den Quellsätzen und ist offen (Changelog Nachtrag 49) | 25.11.2026 |
+| Insulinwirkung je Person neu verteilt | Transport `kb1` × 0,25, je Person Verwertung `kb2` und Leberhemmung `kb3` so nachgestellt, dass Basalrate und Mahlzeitenbolus des Datensatzes gleich wirken. 37 g steigen jetzt um 100 ± 28 mg/dL (Hirsch 2024: 105 ± 42, Quelle 48), Clamp-Maximum 139 min. Fett, Eiweiß und Nachwirkung neu eingestellt. Neuer Prüfstand gegen das DPV-Register: Schwankung passt, Zeit im Ziel noch zu hoch; Tiefs sind häufiger, Alkoholmodus offen (Changelog Nachtrag 50) | 07.12.2026 |
+| Tagesmuster in beiden Modi | Dawn bei 14 von 20 Personen (+19 bis +58 % Bedarf, 3–10 Uhr, Basal gleicht nicht aus), Empfindlichkeit von Tag zu Tag sd 0,15, Kohlenhydrate mit Richtung geschätzt (gegessen = geschätzt × (1,08 + 0,001·g)). Die Achterbahn im ganzen Alltag schwankt im Tag nur noch mit sd 0,15 statt 0,25. Hebt die bisherige Grenze „kein Dawn“ (Doc 10 §13) auf | 07.12.2026 |
+| Schwere Unterzuckerung | Beide Modi, wach und im Schlaf: 15 min Blut unter 40 → bewusstlos, keine eigenen Eingaben. Nach 15 min Glukagon (als 20 g Glukose ins Blut, an Rickels 2016 geeicht), wenn nötig Rettungsdienst; ab 70 wach, 2 h Notaufnahme, dann geht der Tag weiter. Keine Gegenregulation in der Engine | 07.12.2026 |
+| Harte Belastung | `p2` × 1,5: 13 min bei 93 % heben im Median +35 mg/dL (Sigal 1994: +27). 80 % hebt weiter kaum, offen | 07.12.2026 |
+| Bewegung beenden | Eine laufende Einheit lässt sich mit „Aufhören“ beenden; das zählt als Entscheidung | 07.12.2026 |
+| Prüfstand als Test | `npm run pruefstand`: 20 Personen, 15 Tage, Korridor für Zeit im Ziel, CV, Abstand gewissenhaft – naiv und Bewusstlosigkeit; außerhalb Exitcode 1 | 07.12.2026 |
 | App auf Englisch | Die iPhone-App hat eine englische Seite aus den Website-Übersetzungen (`engine/scripts/i18n-en.mjs`) plus eigenen App-Texten (`mobile/scripts/app-en.mjs`). Die App startet englisch, außer ihre Sprache ist Deutsch (iPhone-Sprache oder iOS-Einstellung unter nebel. › Sprache, dafür `CFBundleLocalizations` en/de). Umschalten geht auch in der App; diese Wahl gilt, bis sich die Sprache in iOS ändert. Anders als auf der Website teilen beide Sprachen einen Spielstand | 09.12.2026 |
 | Zurück in Reality | Wer Reality schon hatte und über den Zeitraffer zurück auf 1× geht, ist ohne Rückfrage wieder in Reality: Uhr auf jetzt vorgerechnet, Pulsgurt und Alarme wieder an (vorher blieb es bei „nur langsamer“) | 09.12.2026 |

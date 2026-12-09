@@ -737,3 +737,77 @@ Die Plasmaspitze kommt mit 70 min nach 79 min (Fachinformation 40, Heise ~66); V
 
 **Offen:** Der Anstieg nach dem Essen liegt weiter bei etwa 40 % des gemessenen. Das liegt an den Quellsätzen, nicht an `tmaxI`, und braucht eine Neuanpassung je Person gegen mehrere Ziele zugleich (Mahlzeitentest, Clamp, Korrekturfaktor, Bewegung, Nüchternwert).
 
+## 50. Nachtrag 07.12.2026 — Insulinwirkung je Person neu verteilt, Mahlzeiten steigen wie gemessen
+
+**Befund:** Offen aus Nachtrag 49. Hirsch-Mahlzeit (37 g schnell, 4 g Fett, 10 g Eiweiß, Bolus nach KE-Faktor 10 min vorher), Mittel der 20 aus dem Gleichgewicht: +48 ± 17 mg/dL, Studie 105 ± 42 (ohne AID 97 ± 44). Ursache sind die Quellsätze: Sie schieben Glukose sehr schnell ins periphere Kompartiment (`SIT` = `kb1/ka1` im Median 121 gegen nominal 51,2) und verwerten sie dort langsam (`SID` = `kb2/ka2` 1,1 gegen 8,2). Das puffert wie ein doppelt so großes Verteilungsvolumen. Ein Tausch gegen die Nominalwerte scheidet aus (Nachtrag 49), weil Basalrate und KE-Faktor der Person dann nicht mehr passen.
+
+**Entscheidung:** `calibrateSensitivity` in `engine/src/calibration.ts`, läuft zur Laufzeit in `nebelParameters` vor der Bewegungskalibrierung (gut 40 ms je Subjekt).
+- Transport `kb1` × 0,25 für alle.
+- Je Person werden Verwertung `kb2` und Leberhemmung `kb3` so nachgestellt, dass zwei Dinge gleich bleiben: die Basalrate, die 6 mmol/L hält (`kb3`), und der Bolus, der die Testmahlzeit nach 300 min ausgleicht (`kb2`). Basalrate und KE-Faktor des Datensatzes bleiben damit gültig, anders wird der Verlauf dazwischen.
+- `p5` wird durch den `kb2`-Faktor geteilt, damit der kurze Bewegungsweg `p5·x2` im Gleichgewicht gleich bleibt.
+- Schranken: Die Leberhemmung im Gleichgewicht sinkt höchstens auf die Hälfte, und 1 U ohne Essen erreicht den Tiefpunkt spätestens nach 300 min (oder wie in der Quelle). Wo eine greift, wird der Transportfaktor Richtung 1 halbiert: Patient 6 0,57, 8 0,90, 17 0,44, 18 0,41. Verwertung 1,3- bis 9,1-fach, Leber 0,50- bis 1,39-fach.
+- Der Korrekturfaktor des Datensatzes ist kein Ziel. Er passt nicht zur Basalrate (Patient 7: 2 U/h, aber 64 mg/dL je U), und der Abfall nach 1 U ist durch die Basalbedingung schon festgelegt.
+
+| Transportfaktor | Anstieg nach 37 g (Mittel) | Gipfel (Median) | Yardley aus 166 |
+|---|---|---|---|
+| 1 (Quelle) | +48 ± 17 | – | −66 |
+| **0,25** | **+100 ± 28** | **63 min** | **−77** |
+| Studie | +105 ± 42, ohne AID +97 ± 44 | 81 ± 27 min | −61 |
+
+**Folgen:**
+- Clamp nach Heise 2017 jetzt mit Wirkmaximum nach 139 min (vorher 110, Studie ~131), ohne dass `tmaxI` angefasst wurde.
+- Fett und Eiweiß neu gefittet (`scripts/nutrition-calibration.cjs --fit`): `fatResistancePerG` 0,018 → 0,0165 (Wolpert im Mittel 1,42), `proteinGlucoseYield` 0,19 → 0,114 (Paterson, alle vier Punkte in den KI). Dieselbe Glukose hebt jetzt mehr.
+- Nachwirkung `gainPerLoadMin` 0,0045 → 0,0041: DirecNet-Nacht wieder −23 (mit 0,0045 −25). Taplin-Verhältnis 1,07, die Basalsenkung gleicht das Training fast ganz aus.
+- Yardley-Korridor in `tests/calibration.test.ts` 55–75 → 55–85. Begründung aus dem Volltext: 9 von 12 bekamen unter 4,5 mmol/L Traubenzucker, der gemessene Abfall ist also gebremst.
+- Antwortprofil (Registry Abschnitt 4) neu: 1 U senkt im Median 34 statt 30, 60 g mit Bolus Spitze 223 statt 152, ohne Bolus 300 statt 216, harte Belastung +33 statt +14 (Patient 4 +88). `tests/profile.test.ts` auf Patient 10 (32, 270).
+- Neuer Prüfstand `engine/scripts/pruefstand.cjs`: 20 Personen × 15 Tage, gewissenhaft gegen naiv, Standard gegen ganzen Alltag. Vergleich DPV-Register (Sandig et al. 2020, [DOI](https://doi.org/10.1089/dia.2020.0019)), Erwachsene mit CGM: im Ziel 49–54 %, unter 70 5–7 %, über 180 38–46 %, CV 36–37 %.
+
+| Bedingung (Median der 20) | im Ziel | unter 70 | über 180 | CV | Tiefstwert |
+|---|---|---|---|---|---|
+| Standard, gewissenhaft, vorher | 90,7 | 1,4 | 6,4 | 28,1 | 58 |
+| **Standard, gewissenhaft, jetzt** | **83,2** | **3,4** | **11,8** | **35,2** | **43** |
+| Standard, naiv, jetzt | 79,2 | 4,4 | 15,7 | 37,9 | 43 |
+| Ganzer Alltag, gewissenhaft, jetzt | 72,7 | 4,5 | 20,4 | 49,3 | 38 |
+| Ganzer Alltag, naiv, jetzt | 64,3 | 3,7 | 30,3 | 54,1 | 38 |
+
+Die Schwankung (CV) trifft im Standardmodus jetzt die Wirklichkeit. Die Zeit im Ziel liegt noch 30 Punkte darüber, weil der Standard-Tag keine Tagesmuster und keine Schätzfehler hat. Der Prüfstand ist deshalb noch kein Test.
+
+**Offen:**
+- **Schwere Tiefs häufiger.** Hypobehandlungen im Prüfstand 2,1 → 4,2 pro Tag. Modus Alkohol: 6 von 9 Personen fallen nach dem Frühstück unter 63, drei davon bis an die Modellgrenze 18 mg/dL. Kalibriert war `ALC_SI` auf „8 von 9 fallen unter 63“ (Turner 2001: 5 von 6); seit 25.11. waren es nur 3 von 9. `ALC_SI` bleibt 1,26 und wird mit dem Alkoholmodell neu eingestellt. Prüftag Patient 4 im Alkoholmodus: Mittel 76, tiefster Wert 18 (vorher 60 und 21, Doc 12). Mitursache: Der Hypoglykämie-Term des Modells (`aSI`, tanh) verstärkt Tiefs.
+- Basal-IQ: Tiefstwert ohne Abschaltung 21.
+- Harte Belastung hebt im Median +33, bei Patient 4 +88. Nicht gegen Messungen geprüft.
+- Wo der KE-Faktor des Datensatzes nicht zur Person passt, wird der Fehler größer: Patient 13 und 19 liegen nach 5 h +28 und +22 über dem Start.
+- Tagesmuster (Dawn, Schwankung der Empfindlichkeit) für den Standardmodus; noch nicht entschieden, aus welchen Daten.
+- Wie die 20 Sätze angepasst wurden (Rashid et al. 2019), ist nicht nachgefragt. Falls sie anders entstanden sind als vermutet, muss diese Kalibrierung neu bewertet werden.
+
+## 51. Nachtrag 07.12.2026 — Unterzucker mit Folgen, harte Belastung, Tagesmuster
+
+**Schwere Unterzuckerung (beide Modi, wach und im Schlaf).** Bisher hatte ein tiefes Blut keine Folge: `s.emg` wurde nie gesetzt. Jetzt: 15 min Blut unter 40 mg/dL → bewusstlos, keine eigenen Eingaben, laufende Bewegung endet. Nach 15 min gibt jemand Glukagon. Nebel kennt kein Glukagon; ersatzweise fließen 20 g Glukose direkt ins Blut, Spitze nach 15 min. Geeicht an Rickels et al. 2016 (doi 10.2337/dc15-1498): Dort steigt der Wert aus ~48 mg/dL im Mittel in 13 min auf 70 oder um 20, im Nebel-Nachbau in 12–14 min. Reicht das nach 30 min nicht, gibt der Rettungsdienst 20 g in die Vene. Ab 70 mg/dL ist man wach, danach folgen 120 min Notaufnahme, dann geht der Tag weiter. Schwellen nach Mitrakou 1991 und Halawa 2014; die Form ist NEBEL-ANNAHME (`app/adapter.js`).
+
+**Unterzucker im Alltag.** Das Fenster mit Pflicht-Traubenzucker und 15 min Sitzen entfällt. Stattdessen kommt eine kurze Nachricht unten, die man übersehen kann; die Zeit läuft weiter. Laufende Bewegung lässt sich mit „Aufhören“ beenden.
+
+**Harte Belastung.** `p2` wird mit 1,5 multipliziert (Sigal et al. 1994, doi 10.1210/jcem.79.4.7962273). Mit der Pulskinetik der App heben 13 min bei 93 % HRR im Median +35 und +15 mg/dL (Studie +27 und +22); mit der Quelle waren es +15 und 0. Die Spalte „Hart“ in der Registry steigt im Median von +33 auf +59. Offen bleibt Mitchell 1988: 80 % VO2max hebt dort +41, liegt aber bei den meisten Sätzen unter `VT_HRR`.
+
+**Tagesmuster, auch im Standardmodus.** Damit fällt die Grenze „kein Dawn“ aus Doc 10 §13.
+- Dawn bei 14 von 20 Personen: +19 bis +58 % Bedarf, 3:00–10:20.
+- Tag-zu-Tag-Schwankung der Empfindlichkeit, sd 0,15.
+- Kohlenhydrate werden mit Richtung geschätzt: gegessen = geschätzt × (1,08 + 0,001·g).
+
+Die Achterbahn schwankt im Tag nur noch mit sd 0,15 statt 0,25.
+
+**Prüfstand** (`npm run pruefstand`, 15 Tage, 20 Personen, Blutwert):
+
+| Bedingung | im Ziel | < 70 | > 180 | CV | bewusstlos |
+|---|---|---|---|---|---|
+| Standard, gewissenhaft | 69,6 (vorher 83,1) | 2,3 | 27,1 | 41,3 | 0 |
+| Standard, naiv | 58,8 (81,1) | 2,3 | 39,1 | 54,6 | 6 |
+| Ganzer Alltag, gewissenhaft | 65,5 (71,8) | 2,8 | 30,9 | 49,8 | 0 |
+| Ganzer Alltag, naiv | 50,6 (65,6) | 2,3 | 45,0 | 54,5 | 11 |
+
+Der Abstand zwischen gewissenhaft und naiv beträgt jetzt 10,9 bzw. 13,5 Punkte, vorher 1,7 bzw. 7,2. Naiv liegt nahe an echten Erwachsenen (DPV: 49–54 %). Der Prüfstand ist jetzt ein Test mit Korridor.
+
+**Offen:**
+- CV gewissenhaft 41 statt 36 %, weil die Mahlzeiten seit Nachtrag 50 höher steigen.
+- Unter 70 nur 2–3 % statt 5–7 %.
+- Alkohol (`ALC_SI`).
+- Mitchell 80 %.

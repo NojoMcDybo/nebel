@@ -1453,16 +1453,6 @@ button.fxc[aria-expanded="true"] .caret{transform:rotate(90deg)}
   </div>
 </div></div>
 
-<!-- ══════════ UNTERZUCKER IM ALLTAG ══════════ -->
-<div class="gate hypo" id="hypo" role="alertdialog" aria-modal="true" aria-labelledby="hypoT" aria-describedby="hypoS" hidden>
-  <div class="box">
-    <div class="ghd"><h2 id="hypoT">Unterzucker</h2><span class="hv" id="hypoV"></span></div>
-    <p id="hypoS"></p>
-    <button type="button" id="hypoOk"><span class="t">15 g Traubenzucker essen</span></button>
-    <p class="hnote">Danach heißt es sitzen bleiben. Erst nach 15 Minuten wird nachgemessen.</p>
-  </div>
-</div>
-
 <div class="ksdrop" id="ksAsk" role="dialog" aria-modal="false" aria-labelledby="ksAskT" hidden>
   <div class="ksdropin">
     <h2 id="ksAskT">Daily Dose of T1D spielen?</h2>
@@ -2180,7 +2170,7 @@ const pickMode = b => {
   FULLDAY = eng.variability = b.dataset.m === "alltag";
   fcKey = "";
   try { localStorage.setItem(MODE_KEY, FULLDAY ? "alltag" : "geraet"); } catch(e){}
-  if (!FULLDAY){ hypoUntil = -1; hypoRound = 0; invPick = null; $("remark").classList.remove("on"); }
+  if (!FULLDAY){ hypoStage = 0; invPick = null; $("remark").classList.remove("on"); }
   ["modeSeg", "homeModeSeg"].forEach(id => { pressSeg($(id), x => (x.dataset.m === "alltag") === FULLDAY); moveKnob($(id)); });
 };
 wireSeg($("modeSeg"), pickMode);
@@ -2650,25 +2640,22 @@ let lastChips = "", lastCrit = "";
 const LOADBARS = n => Array.from({length:4}, (_,k) => `<i class="${k < n ? "on" : ""}"></i>`).join("");
 
 function paintCrit(){
-  const emg = eng.s.emg, wait = Math.max(0, Math.ceil(hypoUntil - eng.s.t)), key = (emg || "") + wait;
-  if (key === lastCrit) return;
-  lastCrit = key;
+  const emg = eng.s.emg;
+  if (emg === "out" && asleep) endSleep(false);          // wer bewusstlos ist, schlaeft nicht, und die Nacht zeigt es nicht
+  if ((emg || "") === lastCrit) return;
+  lastCrit = emg || "";
   const el = $("crit");
   $("critSkull").style.display = emg ? "" : "none";
-  ["btnMove","btnSleep"].forEach(id => $(id).disabled = wait > 0);
-  if (!emg && wait){
-    el.hidden = false; el.className = "crit lo";
-    $("critTxt").textContent = `Sitzen bleiben · noch ${wait} min`;
-  }
-  else if (!emg){ el.hidden = true; }
-  else {
-    el.hidden = false;
+  el.hidden = !emg;
+  if (emg){
     el.className = "crit " + (emg === "out" ? "lo" : "hi");
     $("critTxt").textContent = emg === "out" ? "Bewusstlos" : "Notaufnahme";
   }
-  // Handlungsunfähig: wer bewusstlos ist, kann nicht spritzen oder essen.
+  // Handlungsunfähig: wer bewusstlos ist, kann nicht spritzen, essen oder losgehen.
   const dead = emg === "out";
-  ["btnMeal","btnBolus"].forEach(id => $(id).disabled = dead);
+  ["btnMeal","btnBolus","btnMove","btnSleep","btnBasal"].forEach(id => $(id).disabled = dead);
+  if (dead) closeSheets();
+  renderLog();
 }
 
 /* Der Koerper merkt es vor dem Sensor: Symptome folgen dem Blut. Schwellen
@@ -2789,7 +2776,8 @@ function paintMove(){
   }
   // .gi behalten, sonst bricht das Neuzeichnen die Einblendung beim Seitenwechsel ab.
   card.className = cls + ["fresh","gi"].filter(c => card.classList.contains(c)).map(c => " " + c).join("");
-  $("mvCancel").hidden = a.mode !== "soon";
+  $("mvCancel").hidden = a.mode !== "soon" && a.mode !== "live";
+  $("mvCancel").textContent = a.mode === "live" ? "Aufhören" : "Training absagen";
   $("mvBeat").style.display = beat ? "block" : "none";
   $("mvBarWrap").style.display = bar >= 0 ? "block" : "none";
   if (bar >= 0) $("mvBar").style.width = clamp(bar, 0, 100).toFixed(1) + "%";
@@ -3194,43 +3182,22 @@ document.querySelectorAll(".sheet .panel").forEach(p => {
 });
 
 /* ─── Unterzucker im Alltag ───────────────────────────────────────
-   Ein Tief kommt, wann es will. Wach und unter 70: Die Zeit steht, bis
-   Traubenzucker gegessen ist. Danach 15 Minuten sitzen bleiben (15-15-Regel),
-   erst dann wird nachgemessen, und oft reicht es noch nicht. Nur Oberflaeche,
-   die Wirkung des Zuckers rechnet die Engine wie jede Mahlzeit. */
-const HYPO_WAIT = 15;
-const HYPO_WHERE = [
-  [0, "Es ist mitten in der Nacht, alle anderen schlafen."], [6, "Du stehst in der vollen Bahn."],
-  [9, "Du sitzt mitten in einem Meeting."], [12, "Du stehst an der Kasse im Supermarkt."],
-  [14, "Du hältst gerade eine Präsentation."], [17, "Du sitzt im Bus nach Hause."],
-  [20, "Du bist mit Freunden im Kino."], [23, "Es ist mitten in der Nacht, alle anderen schlafen."],
-];
-let hypoOn = false, hypoUntil = -1, hypoRound = 0;
+   Ein Tief kommt, wann es will. Der Koerper meldet sich kurz, oft vor dem
+   Sensor, und die Zeit laeuft weiter: eine Nachricht unten, leicht zu
+   uebersehen. Was man tut, entscheidet man selbst. Wer abwartet, kann
+   umkippen (adapter.js: 15 min Blut unter 40). Je Tief eine Nachricht,
+   unter 55 eine zweite; neu erst, wenn Blut und Sensor wieder ueber 80 sind. */
+let hypoOn = false, hypoStage = 0;
 function checkHypo(){
-  if (!FULLDAY || hypoOn || asleep || eng.s.emg === "out" || eng.s.t < hypoUntil || !$("gate").hidden) return;
-  const felt = eng.s.G < 62;                               // spuerbar, auch wenn der Sensor noch nichts zeigt
-  if (eng.lastSensor >= 70 && !felt){ hypoRound = 0; return; }
-  if (hypoRound >= 3) return;                              // hoechstens dreimal je Unterzucker, sonst nervt es
-  hypoOn = true; closeSheets(); pager.inert = true;
-  const h = (eng.s.t/60) % 24, where = eng.activity().mode === "live" ? "Du bist mitten im Training."
-    : HYPO_WHERE.filter(([from]) => h >= from).pop()[1];
-  $("hypoV").textContent = bgv(eng.lastSensor) + " " + UL();
-  $("hypoS").textContent = hypoRound++
-    ? "Fünfzehn Minuten gewartet, und der Sensor zeigt immer noch zu wenig. Der Zucker braucht Zeit, und der Sensor hinkt hinterher. Noch einmal, ob du willst oder nicht."
-    : eng.lastSensor >= 70
-    ? `${where} Dein Sensor zeigt noch nichts, aber dein Körper weiß es besser: Du zitterst, schwitzt, dir ist schwindelig. Jetzt hilft nur Zucker, ob du Hunger hast oder nicht.`
-    : `${where} Dein Sensor schlägt Alarm, und es geht weiter runter. Du zitterst, dir ist schwindelig. Jetzt hilft nur Zucker, ob du Hunger hast oder nicht.`;
-  $("hypo").hidden = false; $("hypoOk").focus({ preventScroll:true });
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  if (!FULLDAY || asleep || eng.s.emg) return;
+  const G = eng.s.G, stage = G < 55 ? 2 : G < 62 || eng.lastSensor < 70 ? 1 : 0;
+  if (!stage){ if (G >= 80 && eng.lastSensor >= 80) hypoStage = 0; return; }
+  if (stage <= hypoStage) return;
+  hypoStage = stage;
+  toast("meal", stage === 2 ? "Verwirrt · du denkst kaum noch klar" : "Zittrig, schwitzig · ein Tief kommt", null);
+  if (navigator.vibrate) navigator.vibrate(200);
+  if (stage === 1) setTimeout(() => remark("low"), 2600);
 }
-$("hypoOk").onclick = () => {
-  eng.logMeal(15, "fast", 5); renderLog();
-  hypoUntil = eng.s.t + HYPO_WAIT;
-  const g = $("hypo"); g.classList.add("out");
-  setTimeout(() => { g.hidden = true; g.classList.remove("out"); pager.inert = false; hypoOn = false; }, 420);
-  toast("meal", "15 g Traubenzucker", $("cob").parentElement);
-  setTimeout(() => remark("low"), 2600);
-};
 
 /* ─── Sprüche von außen (nur im ganzen Alltag) ──────────────────
    Sätze, die Menschen mit Typ 1 tatsächlich zu hören bekommen, gesammelt
@@ -3406,8 +3373,9 @@ $("btnMove").onclick = guarded(() => {
   requestAnimationFrame(() => moveKnob($("moveInt")));
 });
 $("mvCancel").onclick = () => {
-  const name = eng.cancelPlanned();
-  if (name) toast("move", `${name} abgesagt`, $("moveCard"));
+  const live = eng.activity().mode === "live", name = live ? eng.stopActivity() : eng.cancelPlanned();
+  if (name) toast("move", `${name} ${live ? "abgebrochen" : "abgesagt"}`, $("moveCard"));
+  renderLog();
   paintMove();
 };
 $("moveOK").onclick = () => {

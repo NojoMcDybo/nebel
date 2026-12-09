@@ -1,6 +1,6 @@
 # nebel. in detail: how it came about, decisions and foundations
 
-*Detailed version, as of 10 November 2026; timeline and section 6.2 updated on 25 November 2026. The short version without formulas is [nebel. in brief](41_Entstehung_kompakt.en.md).*
+*Detailed version, as of 10 November 2026; timeline and section 6.2 updated on 25 November and 7 December 2026. The short version without formulas is [nebel. in brief](41_Entstehung_kompakt.en.md).*
 
 nebel. is a type 1 diabetes simulator that runs in the browser. It is aimed at the family and friends of people with type 1 diabetes and tries to let them experience what a day with this condition demands: constant attention, the delay between a decision and its effect, and the uncertainty of a number that is never quite right. The app runs without installation at https://nojomcdybo.github.io/nebel/ (German) and https://nojomcdybo.github.io/nebel/en/ (English). Source code and documentation are open at https://github.com/NojoMcDybo/nebel.
 
@@ -57,6 +57,7 @@ It started with an interactive prototype (`index.html`) with its own simplified 
 | 17 Nov 2026 | Exercise calibrated per body, muscle uptake grows with glucose, insulin on board strengthens exercise. Review of performance, storage and accessibility. Start page with the daily-life switch, day plan in the exercise card, Daily Dose with colours and calendar |
 | 18 Nov 2026 | The heart rate of a session follows a kinetic model instead of a rectangle; hard sessions drift upwards |
 | 24/25 Nov 2026 | Meal rises checked against a study: in nebel. only about a third of the measured rise. Insulin absorption set to 70 min from clamp data, fat-induced insulin resistance recalibrated. The larger part of the cause lies in the parameter sets and is still open |
+| 7 Dec 2026 | Insulin action redistributed per person: meals now rise as high as measured, while each person's basal rate and meal bolus work the same. Fat, protein and aftereffect recalibrated. New test bench against a registry of real adults. Lows have been more frequent and deeper since then; the alcohol mode needs recalibration |
 
 ---
 
@@ -268,7 +269,17 @@ In November the curves felt plausible during testing but never demanding. A comp
 
 90 min would hit the maximum effect from the clamp. But then the lowest point would only come after 5.3 h, after the end of the duration in the prescribing information, and almost a fifth of the effect would remain after six hours. Since 25 Nov 2026 nebel. therefore uses 70 min, the largest value that keeps all existing checks: maximum and duration within the prescribing information, at most 15 % of the effect left after six hours, and the counter-check on the aftereffect of exercise (Taplin et al. 2010) still holds. Since then the start page says: "peaks after one to two hours, over after four to five". Fat-induced insulin resistance was recalibrated afterwards (section 6.4).
 
-This only lifts the rise after a meal from 31 to 41 mg/dL. The larger part of the gap comes from the insulin sensitivities of the 20 source sets. Compared with the nominal values py-mgipsim lists for the Hovorka model, glucose distribution into tissue is 2.4 times as sensitive in the median, while its disposal there is only an eighth as sensitive. Glucose therefore spreads over about twice the volume and rises by only 71 mg/dL after the same meal even without a bolus. With the nominal values it rises about as much as in the study, but insulin then acts too strongly in daily life. This point is open. It needs a refit per person against several measurements at once.
+This only lifts the rise after a meal from 31 to 41 mg/dL. The larger part of the gap comes from the insulin sensitivities of the 20 source sets. Compared with the nominal values py-mgipsim lists for the Hovorka model, glucose distribution into tissue is 2.4 times as sensitive in the median, while its disposal there is only an eighth as sensitive. Glucose therefore spreads over about twice the volume and rises by only 71 mg/dL after the same meal even without a bolus. With the nominal values it rises about as much as in the study, but insulin then acts too strongly in daily life. This point was open until 7 December 2026.
+
+**Per-person redistribution (7 Dec 2026).** Since then, transport into tissue (`kb1`) is cut to a quarter for everyone. For each person, disposal (`kb2`) and liver suppression (`kb3`) are adjusted so that two things stay the same: the basal rate that holds 6 mmol/L, and the bolus that balances the test meal after five hours. The basal rate and carb ratio of the data sets therefore stay valid; what changes is the course in between. Two limits prevent outliers: liver suppression drops at most to half, and 1 U reaches its lowest point after five hours at the latest. One of them applies to four people; for them transport is cut less.
+
+| | Rise after 37 g (mean) | Peak | Maximum effect in the clamp | 1 U lowers (median) |
+|---|---|---|---|---|
+| until 6 Dec 2026 | +48 ± 17 mg/dL | | 110 min | 30 mg/dL |
+| **since 7 Dec 2026** | **+100 ± 28 mg/dL** | **63 min** | **139 min** | **34 mg/dL** |
+| Measured | +105 ± 42, without AID 97 ± 44 | 81 ± 27 min | about 131 min | |
+
+Fat-induced insulin resistance, protein yield and the long aftereffect were recalibrated afterwards (sections 6.3 and 6.4). A new test bench plays all 20 people for 15 days and compares with adults using CGM in the DPV registry (Sandig et al. 2020, [DOI](https://doi.org/10.1089/dia.2020.0019)). Variability now matches (CV 35 against 36 to 37 %). Time in range, at 83 %, is still far above the registry's 49 to 54 %, because the standard mode has no daily patterns. Lows have become more frequent and deeper (section 11).
 
 ### 6.3 Long aftereffect of exercise
 
@@ -278,15 +289,15 @@ This only lifts the rise after a meal from 31 to 41 mg/dL. The larger part of th
 
 ```
 L(t)     = ∫ HRR(s) · e^(−(t−s)/600) ds      decaying exercise minutes
-siFactor = siFactor_fat · (1 + 0.0045 · L)
+siFactor = siFactor_fat · (1 + 0.0041 · L)
 ```
 
 - **Decay time 600 min** from the exercise model by Dalla Man, Breton & Cobelli (2009), which describes insulin action as "fast on, slow off". Breton (2008) set his values so that the difference is still measurable after 20 hours.
-- **Strength 0.0045 per exercise minute**, calibrated against DirecNet: nebel. gives −23 mg/dL as the median.
-- **Counter-check with Taplin et al. (2010):** 20 % less basal over six hours clearly raised the nightly minimum after exercise. In nebel. the same measure raises the night by 15 mg/dL and so cancels about three quarters of the aftereffect (source alone: +29 against −1). Before the slower insulin absorption (section 6.2) it was 19 mg/dL; now part of the effect falls after 6 am.
+- **Strength 0.0041 per exercise minute** (0.0045 until 6 Dec 2026), calibrated against DirecNet: nebel. gives −23 mg/dL as the median.
+- **Counter-check with Taplin et al. (2010):** 20 % less basal over six hours clearly raised the nightly minimum after exercise. Since 7 December 2026, the same measure raises the night in nebel. by 21 mg/dL and so cancels almost all of the aftereffect (source alone: +29 against −1). From 25 November to 6 December it was 15 mg/dL, before that 19.
 - Computed with all 20 people. Whoever drops below 70 mg/dL in the afternoon gets 15 g of fast carbohydrates, as in DirecNet.
 
-**Consequences.** 60 min at 55 % of heart rate reserve make insulin 14 % more effective. After 10 hours a good third of that is left, after 24 hours just under a tenth. The app shows "Aftereffect +X %" and, while reserves are below 62 %, "Reserves · refuel". Nights after training now drop low more often, as in the studies.
+**Consequences.** 60 min at 55 % of heart rate reserve make insulin 13 % more effective. After 10 hours a good third of that is left, after 24 hours just under a tenth. The app shows "Aftereffect +X %" and, while reserves are below 62 %, "Reserves · refuel". Nights after training now drop low more often, as in the studies.
 
 **Limits.** Both studies looked at children and adolescents, while the model people are adults. The aftereffect grows linearly with duration times intensity, without saturation. It is an order of magnitude, not a dose.
 
@@ -301,21 +312,21 @@ siFactor = siFactor_fat · (1 + 0.0045 · L)
 **Fat lowers insulin sensitivity.**
 
 ```
-R(t)     = 0.018 · max(0, fat − 20 g) · bell(t − t_meal)     peak after 5.5 h
+R(t)     = 0.0165 · max(0, fat − 20 g) · bell(t − t_meal)     peak after 5.5 h
 siFactor = 1/(1 + R)
 ```
 
 - Peak after 5.5 h: higher insulin needs 5 to 10 h after a high-fat meal (Wolpert et al. 2013), a significant effect from 4 to 8 h (O'Connell et al. 2021).
-- Strength calibrated against Wolpert: 60 instead of 10 g of fat required about 40 % more insulin. nebel. reaches 1.43 on average across the 20 data sets (study: 1.42).
+- Strength calibrated against Wolpert: 60 instead of 10 g of fat required about 40 % more insulin. nebel. reaches 1.42 on average across the 20 data sets (study: 1.42).
 - **Threshold of 20 g per meal.** This is not physiology, O'Connell finds no threshold. It is a reference point: in real life, carb ratio and basal rate are set for ordinary food, while the studies measure contrasts against almost fat-free meals. Without the threshold, three ordinary meals would have raised one person's daily mean from 194 to 295 mg/dL.
 
 **Protein supplies late glucose from the liver.**
 
 ```
-Rate(t) = 0.19 · protein · Erlang₃(t − t_meal; 90 min)      directly into the blood
+Rate(t) = 0.114 · protein · Erlang₃(t − t_meal; 90 min)      directly into the blood
 ```
 
-- Yield of 0.19 g glucose per g protein, calibrated against four measurement points from Paterson et al. (2016), all within the confidence intervals.
+- Yield of 0.114 g glucose per g protein (0.19 until 6 Dec 2026; with the new insulin action the same glucose raises more), calibrated against four measurement points from Paterson et al. (2016), all within the confidence intervals.
 - Time constant based on the effect 3 to 5 hours after eating described in reviews (Paterson et al. 2015; Margaritis et al. 2025), since the data do not determine it.
 - No threshold. Ordinary amounts of protein raise a day by about 15 mg/dL.
 
@@ -546,6 +557,8 @@ The legal texts are a careful template, not legal advice. Before wide distributi
 - **Correction factor of the data sets** does not match the model for every person (median ratio 0.93, range 0.37 to 1.58). The carb ratio has not been checked yet.
 - **Pure fat** is overestimated, **protein in mixed meals** rather underestimated.
 - **Long aftereffect:** calibrated against studies in children, linear, without saturation.
+- **Lows more frequent and deeper since 7 Dec 2026.** In the test bench the careful player treats 4.2 instead of 2.1 lows a day. On the morning after alcohol, three of nine people fall to the model's floor of 18 mg/dL; the mode needs recalibration. The model's hypoglycaemia term amplifies lows, which is one possible cause.
+- **Time in range too high.** 83 % in standard mode against 49 to 54 % in the DPV registry. Daily patterns such as the morning rise are still missing.
 - **Sensor strengths** (drift, jitter, duration and depth of pressure drops) are assumptions and should be checked against real sensor traces.
 - **Liver glycogen** remains a candidate for a later version, once dynamics and coupling are supported by evidence.
 - **Similarity questions without numbers** ("exercise lowers my glucose strongly, moderately, barely") as a way to the closest person are planned, not built.

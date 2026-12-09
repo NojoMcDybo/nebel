@@ -16,9 +16,9 @@ Kalibrierstatus-Legende:
 
 | Parameter | Einheit | Bedeutung | min | median | max | Status |
 |---|---|---|---|---|---|---|
-| `kb1` | 1/min² pro mU/L | Verstärkung Insulinwirkung Transport | 2.577e-5 | 7.286e-5 | 1.163e-4 | Q |
-| `kb2` | 1/min² pro mU/L | Verstärkung Insulinwirkung Utilisation | 5.048e-6 | 6.452e-6 | 1.018e-5 | Q |
-| `kb3` | 1/min pro mU/L | Verstärkung Insulinwirkung EGP-Suppression | 1.898e-4 | 8.254e-4 | 1.710e-3 | Q |
+| `kb1` | 1/min² pro mU/L | Verstärkung Insulinwirkung Transport | 2.577e-5 | 7.286e-5 | 1.163e-4 | Q — **im Nebel-Parametersatz je Person neu verteilt (N, seit 07.12.2026, Abschnitt 7)** |
+| `kb2` | 1/min² pro mU/L | Verstärkung Insulinwirkung Utilisation | 5.048e-6 | 6.452e-6 | 1.018e-5 | Q — **im Nebel-Parametersatz je Person neu verteilt (N, seit 07.12.2026, Abschnitt 7)** |
+| `kb3` | 1/min pro mU/L | Verstärkung Insulinwirkung EGP-Suppression | 1.898e-4 | 8.254e-4 | 1.710e-3 | Q — **im Nebel-Parametersatz je Person neu verteilt (N, seit 07.12.2026, Abschnitt 7)** |
 | `EGP0` | mmol/min | Endogene Glukoseproduktion bei null Insulinwirkung | 0.563 | 1.547 | 2.875 | Q |
 | `F01` | mmol/min/kg | Nicht-insulinabhängige Glukoseaufnahme pro kg | 2.444e-3 | 8.425e-3 | 2.037e-2 | Q |
 | `tmaxI` | min | Zeitkonstante der subkutanen Insulinabsorption | 57.9 | 109.0 | 130.7 | Q — **im Nebel-Parametersatz 70 min für alle (N, an Fachinformation und Clamp kalibriert, Abschnitt 7)** |
@@ -104,37 +104,39 @@ Nicht im Datensatz: Alter und Geschlecht. Alle 20 halten mit ihrer Basalrate exa
 
 Datensatzfehler: Das Feld `total_daily_basal` passt nicht zu `basal` × 24 (Verhältnis 1,02 bis 2,44, bei Patient 1 16,9 gegen 27,3 U). Bedeutung unklar; Nebel nutzt das Feld nicht.
 
-### Verhalten im Nebel-Parametersatz (26.09.2026, Bewegung neu am 09.11., 17.11. und 18.11.2026, Insulin neu am 25.11.2026)
+### Verhalten im Nebel-Parametersatz (26.09.2026, Bewegung neu am 09.11., 17.11. und 18.11.2026, Insulin neu am 25.11.2026, Insulinwirkung je Person und harte Belastung neu am 07.12.2026)
 
 Gerechnet aus dem Gleichgewicht bei 108 mg/dL, ohne Sensorfehler. Die Bewegungsspalten enthalten seit 09.11.2026 die lange Nachwirkung (Abschnitt 9), seit 17.11.2026 die Bewegungskalibrierung (Abschnitt 7), seit 18.11.2026 den Herzfrequenzverlauf aus der Kinetik (Abschnitt 11). „60 g" = 24 g schnell + 36 g langsam, Bolus nach KE-Faktor 10 min vorher. „Sport" = 45 min bei 55 % der Herzfrequenzreserve, nüchtern. „Hart" = 20 min bei 90 %.
 
 | P | kg | HbA1c | Basal U/h | 1 U senkt | 60 g + Bolus: Spitze / Tief | 60 g ohne Bolus | Sport moderat | Hart |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 79 | 6,5 | 1,14 | 21 | 141 / 101 | 191 | −28 | 0 |
-| 2 | 74 | 7,6 | 1,45 | 16 | 143 / 106 | 186 | −26 | +8 |
-| 3 | 70 | 6,2 | 1,25 | 30 | 149 / 102 | 201 | −41 | +29 |
-| 4 | 73 | 6,4 | 0,93 | 36 | 176 / 108 | 255 | −42 | +61 |
-| 5 | 64 | 6,9 | 0,77 | 35 | 183 / 108 | 274 | −44 | +15 |
-| 6 | 65 | 6,5 | 0,59 | 35 | 170 / 106 | 271 | −44 | 0 |
-| 7 | 62 | 7,0 | 2,00 | 15 | 152 / 108 | 186 | −33 | +34 |
-| 8 | 68 | 6,9 | 0,73 | 22 | 141 / 98 | 209 | −39 | +16 |
-| 9 | 66 | 6,3 | 0,98 | 23 | 151 / 103 | 216 | −27 | +12 |
-| 10 | 71 | 6,3 | 0,46 | 31 | 186 / 108 | 299 | −36 | +18 |
-| 11 | 84 | 6,2 | 1,77 | 19 | 135 / 101 | 171 | −26 | +7 |
-| 12 | 83 | 5,7 | 1,09 | 22 | 138 / 98 | 186 | −32 | +3 |
-| 13 | 70 | 7,1 | 1,26 | 27 | 205 / 108 | 278 | −45 | +58 |
-| 14 | 77 | 5,8 | 0,51 | 33 | 151 / 96 | 236 | −40 | +2 |
-| 15 | 85 | 5,9 | 1,19 | 19 | 147 / 108 | 194 | −40 | +42 |
-| 16 | 66 | 6,1 | 0,39 | 36 | 166 / 93 | 290 | −38 | +5 |
-| 17 | 81 | 7,2 | 1,50 | 32 | 157 / 104 | 216 | −32 | 0 |
-| 18 | 88 | 6,9 | 1,56 | 30 | 144 / 103 | 190 | −36 | 0 |
-| 19 | 73 | 6,4 | 1,15 | 31 | 185 / 108 | 260 | −33 | +39 |
-| 20 | 75 | 6,7 | 1,00 | 34 | 178 / 108 | 261 | −36 | +37 |
-| **Median** | | | | **30** | **152** | **216** | **−36** | **+14** |
+| 1 | 79 | 6,5 | 1,14 | 28 | 206 / 89 | 266 | −30 | +37 |
+| 2 | 74 | 7,6 | 1,45 | 21 | 212 / 96 | 264 | −28 | +60 |
+| 3 | 70 | 6,2 | 1,25 | 37 | 220 / 89 | 291 | −46 | +88 |
+| 4 | 73 | 6,4 | 0,93 | 41 | 252 / 101 | 343 | −44 | +133 |
+| 5 | 64 | 6,9 | 0,77 | 41 | 272 / 97 | 370 | −46 | +42 |
+| 6 | 65 | 6,5 | 0,59 | 39 | 205 / 92 | 313 | −45 | +19 |
+| 7 | 62 | 7,0 | 2,00 | 22 | 230 / 107 | 277 | −39 | +84 |
+| 8 | 68 | 6,9 | 0,73 | 22 | 146 / 98 | 215 | −39 | +31 |
+| 9 | 66 | 6,3 | 0,98 | 29 | 231 / 89 | 309 | −29 | +63 |
+| 10 | 71 | 6,3 | 0,46 | 32 | 270 / 100 | 371 | −39 | +63 |
+| 11 | 84 | 6,2 | 1,77 | 29 | 190 / 90 | 239 | −27 | +57 |
+| 12 | 83 | 5,7 | 1,09 | 28 | 199 / 86 | 257 | −36 | +34 |
+| 13 | 70 | 7,1 | 1,26 | 30 | 284 / 108 | 356 | −45 | +86 |
+| 14 | 77 | 5,8 | 0,51 | 36 | 225 / 78 | 315 | −42 | +38 |
+| 15 | 85 | 5,9 | 1,19 | 24 | 213 / 99 | 264 | −43 | +95 |
+| 16 | 66 | 6,1 | 0,39 | 37 | 252 / 72 | 377 | −42 | +43 |
+| 17 | 81 | 7,2 | 1,50 | 40 | 195 / 95 | 264 | −34 | +23 |
+| 18 | 88 | 6,9 | 1,56 | 40 | 180 / 95 | 234 | −39 | +24 |
+| 19 | 73 | 6,4 | 1,15 | 35 | 262 / 108 | 343 | −36 | +110 |
+| 20 | 75 | 6,7 | 1,00 | 39 | 252 / 101 | 343 | −39 | +95 |
+| **Median** | | | | **34** | **223** | **300** | **−39** | **+59** |
 
 Die App bietet zehn davon als Personen an (4, 6, 7, 8, 10, 11, 13, 14, 15, 18), siehe `09_Personen.md`.
 
-Lesart: Die größte Streuung lag in der Bewegungsantwort (Quelle: −2 bis −89 mg/dL bei derselben moderaten Einheit), getragen von `p3`. Seit der Bewegungskalibrierung (Abschnitt 7) sind es −26 bis −45 aus 108; aus höherem Wert und mit Insulin an Bord fällt es mehr. Patient 1, das bisherige Standardsubjekt, ist bei Insulin und moderater Bewegung am schwachen Rand.
+Lesart: Die größte Streuung lag in der Bewegungsantwort (Quelle: −2 bis −89 mg/dL bei derselben moderaten Einheit), getragen von `p3`. Seit der Bewegungskalibrierung (Abschnitt 7) sind es −27 bis −46 aus 108; aus höherem Wert und mit Insulin an Bord fällt es mehr. Patient 1, das bisherige Standardsubjekt, ist bei Insulin und moderater Bewegung am schwachen Rand.
+
+Seit 07.12.2026 ist die Insulinwirkung je Person neu verteilt (Abschnitt 7): Basalrate und Mahlzeitenbolus wirken gleich, die Wirkung kommt aber später. Deshalb steigen die Mahlzeiten höher (60 g mit Bolus im Median auf 223 statt 152 mg/dL, ohne Bolus 300 statt 216), und 1 U senkt im Median 34 statt 30 mg/dL. Harte Belastung hebt stärker (Median +33 statt +14, Patient 4 +88), weil die Leber gegen weniger schnell wirkendes Insulin arbeitet. Danach kam `p2` × 1,5 dazu (Abschnitt 7, Changelog Nachtrag 51): Median +59, Patient 4 +133. Geprüft ist das am Sigal-Versuch (13 min bei 93 % aus 97 mg/dL, Median +35, Studie +27); 20 min bei 90 % liegen über der Erschöpfungsdauer dort (12,8 min), die Spalte zeigt darum einen Extremfall.
 
 Einschränkung: Alle 20 Subjekte sind Erwachsene mit HbA1c zwischen 5.7 und 7.6 %. Kinder, Jugendliche und schlecht eingestellte Verläufe sind **nicht** abgedeckt. Das gehört in den Model Validity Envelope und in die Kommunikation gegenüber Nutzern.
 
@@ -267,12 +269,16 @@ Wo ein Quellwert nachweislich nicht zur Wirklichkeit passt, wird er an genau ein
 | Parameter | Quelle | Nebel | Status | Beleg |
 |---|---|---|---|---|
 | `tsub` | 15 min | **5 min** | N, an Q kalibriert | ISPAD 5–10 min; Vettoretti 2019 τ = 3,8 min. Nur Beobachtungsschicht (W9) |
-| `tmaxI` | 58–131 min | **70 min** für alle (seit 25.11.2026, vorher 50) | N, an Q kalibriert | Fachinformation Insulin aspart: Maximum 1–3 h, Wirkdauer 3–5 h. Clamp nach Heise et al. 2017 ([DOI](https://doi.org/10.1007/s40262-017-0514-8)): Wirkmaximum ~131 min, Nebel 110 (mit 50 min: 91). Größter Wert, der Tiefpunkt ≤ 5 h, < 15 % Restwirkung nach 6 h und die Taplin-Gegenprobe hält. Changelog Nachtrag 9 und 49 |
+| `tmaxI` | 58–131 min | **70 min** für alle (seit 25.11.2026, vorher 50) | N, an Q kalibriert | Fachinformation Insulin aspart: Maximum 1–3 h, Wirkdauer 3–5 h. Clamp nach Heise et al. 2017 ([DOI](https://doi.org/10.1007/s40262-017-0514-8)): Wirkmaximum ~131 min, Nebel 139 (seit 07.12.2026 mit der neuen Verteilung der Insulinwirkung; vorher 110, mit 50 min: 91). Größter Wert, der Tiefpunkt ≤ 5 h, < 15 % Restwirkung nach 6 h und die Taplin-Gegenprobe hält. Changelog Nachtrag 9 und 49 |
+| `kb1` | je Subjekt | **× 0,25**, bei 4 Subjekten 0,41–0,90 | N, an Studie kalibriert (seit 07.12.2026) | Hirsch et al. 2024 ([DOI](https://doi.org/10.2337/dc24-0838)), 37 g schnelle KH mit Bolus, Anstieg 105 ± 42 mg/dL (ohne AID 97 ± 44), Gipfel nach 81 ± 27 min. Quelle: im Mittel 47 mg/dL, weil `kb1/ka1` (Transport) im Datensatz 2,4-mal über dem Nennwert liegt und `kb2/ka2` (Verwertung) bei einem Achtel. Nebel: 100 ± 28, Gipfel 63 min. Wo eine der Schranken unten greift, wird der Faktor Richtung 1 halbiert (Patient 6: 0,57, 8: 0,90, 17: 0,44, 18: 0,41). Changelog Nachtrag 50 |
+| `kb2`, `p5` | je Subjekt | `kb2` **× a₂**, `p5` **÷ a₂**, a₂ 1,3–9,1 | N, an Q kalibriert (seit 07.12.2026) | a₂ so gelöst, dass der Bolus, der die Testmahlzeit (37 g schnell, 4 g Fett, 10 g Eiweiß, Bolus 10 min vorher) nach 300 min ausgleicht, gleich bleibt. `p5` geteilt, damit die Bewegung über `x2` unverändert wirkt |
+| `kb3` | je Subjekt | **× a₃**, a₃ 0,50–1,39 | N, an Q kalibriert (seit 07.12.2026) | a₃ so gelöst, dass die Basalrate, die 6 mmol/L hält, gleich bleibt. Schranken: Leberhemmung im Gleichgewicht ≥ halb so stark wie in der Quelle, Tiefpunkt nach 1 U spätestens nach 300 min (oder wie in der Quelle) |
 | `exGlucoseRef` | – (Aufnahme fest) | **6 mmol/L**: Muskelaufnahme `p3`/`p4` × G/6 | N, Erweiterung (seit 17.11.2026) | Fick: Aufnahme = Durchblutung × Extraktion × Glukose. Yardley 2013 ([PMC3579339](https://pmc.ncbi.nlm.nih.gov/articles/PMC3579339)): 45 min bei 60 % VO2max, Basal halbiert, 166 → 105 mg/dL (−61); Kraft 151 → 122 (−29). Nebel aus 166: Median −66. In Ruhe ohne Wirkung. Changelog Nachtrag 44 |
 | `exInsulinGain` | – (nur `p5`, rund 2 %) | **1,8**: Verwertung `x2·Q2` × (1 + 1,8 · Belastung) | N, Erweiterung (seit 17.11.2026) | Schiavon et al. 2021 ([DOI](https://doi.org/10.1152/ajpendo.00084.2021)), Tracer-Clamp, 60 min bei 65 % VO2max: bei T1D insulinabhängige Verwertung +81 bis +155 %, verzögert; Mitte +118 % bei 0,65. Belastung = `EElong` auf HRR normiert (gut 15 min Verzug), höchstens bis zur Schwelle, darüber mit `1 − EEhigh` abnehmend (Nebel-Annahme). Romeres et al. 2020 ([DOI](https://doi.org/10.2337/dc20-0611)): hohes Insulin blockiert den Anstieg der Leberabgabe, das trägt die Quelle schon über `x3`. Folge: mit Bolus an Bord senkt dieselbe Einheit im Median 1,5-mal so viel. Changelog Nachtrag 45 |
-| `p3`, `p4` | je Subjekt | **× k je Körper** | N, an Q kalibriert (seit 17.11.2026) | Ziel: im Gleichgewicht bei 108 mg/dL fällt der Wert in 60 min bei 55 % HRR um 25 % + 22 % · (1 − e^(−eigen/0,35)), also 25–47 %, Median gut ein Drittel (Nachtrag 44; zuvor 18–54 %). DirecNet 2005 (Tsalikian et al., [PMC2258153](https://pmc.ncbi.nlm.nih.gov/articles/PMC2258153)): 75 min, 82 % fallen um ≥ 25 %, 22 % auf ≤ 60 mg/dL; der Median 40 % ist Nebel-Annahme. Gegenprobe T1DEXI 2023: aerob −18 ± 39 mg/dL in ~30 min (Nebel 30 min: Median −33 aus 108, nüchtern und ohne Anpassung). Reihenfolge der Körper bleibt; `p5`, `p2` und die Schwelle bleiben Quelle. Changelog Nachtrag 43 |
+| `p3`, `p4` | je Subjekt | **× k je Körper** | N, an Q kalibriert (seit 17.11.2026) | Ziel: im Gleichgewicht bei 108 mg/dL fällt der Wert in 60 min bei 55 % HRR um 25 % + 22 % · (1 − e^(−eigen/0,35)), also 25–47 %, Median gut ein Drittel (Nachtrag 44; zuvor 18–54 %). DirecNet 2005 (Tsalikian et al., [PMC2258153](https://pmc.ncbi.nlm.nih.gov/articles/PMC2258153)): 75 min, 82 % fallen um ≥ 25 %, 22 % auf ≤ 60 mg/dL; der Median 40 % ist Nebel-Annahme. Gegenprobe T1DEXI 2023: aerob −18 ± 39 mg/dL in ~30 min (Nebel 30 min: Median −33 aus 108, nüchtern und ohne Anpassung). Reihenfolge der Körper bleibt; `p5`, `p2` und die Schwelle fasst diese Kalibrierung nicht an. Changelog Nachtrag 43 |
+| `p2` | 8,23 | **12,345** (× 1,5) | N, an Studie kalibriert (seit 07.12.2026) | Leberantwort oberhalb der Schwelle (`EEhigh`). Sigal et al. 1994 ([DOI](https://doi.org/10.1210/jcem.79.4.7962273)), T1D, Insulin konstant i.v., 12,8 min bei 89–98 % VO2max: Spitze nach 6 min Erholung +27 mg/dL aus 5,4 mmol/L, +22 aus 8,6, nach 120 min noch erhöht. Nebel mit Pulskinetik, 13 min bei 93 % HRR, Basal konstant: Quelle Median +15 und 0, Nebel +35 und +15, nach 120 min +23 und +15. Unterhalb der Schwelle wirkungslos, moderate Kalibrierung unberührt. Offen: Mitchell et al. 1988 ([DOI](https://doi.org/10.2337/diacare.11.4.311)), 80 % VO2max, +41 mg/dL über 2 h; 80 % liegt bei den meisten Sätzen noch unter `VT_HRR` (Median 0,79), Nebel dort ±0. Changelog Nachtrag 51 |
 
-Abgesichert durch `tests/calibration.test.ts`: Die Kalibrierung verändert das Basalgleichgewicht nicht, legt die Wirkung von 1 U in die Grenzen der Fachinformation, und die Gegenprobe mit Quellwerten liegt außerhalb. Für die Bewegung: alle 20 in 25–47 %, Median 30–40 %, aus 166 mg/dL Median 55–75 mg/dL in 45 min, Reihenfolge erhalten, unterhalb der Schwelle mehr Intensität = mehr Abfall, nur `p3`/`p4` geändert.
+Abgesichert durch `tests/calibration.test.ts`: Die Kalibrierung verändert das Basalgleichgewicht nicht, legt die Wirkung von 1 U in die Grenzen der Fachinformation, und die Gegenprobe mit Quellwerten liegt außerhalb. Für die Insulinwirkung je Person: Anstieg nach Hirsch im Mittel 85–115 mg/dL (Quelle unter 55), Gipfel im Median 54–108 min, Basalrate und ausgleichender Bolus unverändert, Schranken halten, nur `kb1`, `kb2`, `kb3`, `p5` geändert. Die Anpassung rechnet zur Laufzeit, gut 40 ms je Subjekt. Für die Bewegung: alle 20 in 25–47 %, Median 30–40 %, aus 166 mg/dL Median 55–85 mg/dL in 45 min, harte Belastung nach Sigal im Median +20 bis +45 (aus 8,6 mmol/L +8 bis +35, mit dem Quellwert unter +20), Reihenfolge erhalten, unterhalb der Schwelle mehr Intensität = mehr Abfall, nur `p3`/`p4` geändert.
 
 
 ## 8. Fett und Eiweiß (`engine/src/nutrition.ts`, seit 26.09.2026)
@@ -285,10 +291,10 @@ Drei Wirkungen als Eingänge, kein neuer Zustand. Herleitung, Studien und Grenze
 |---|---|---|---|---|
 | `fatGastricDelayMinPerG` | 1,0 | min/g | N | Richtung: Smart 2013, Lupoli 2019, Faggionato 2026. Größe angenommen, Lodefalk 2008 ungelesen |
 | `fatGastricDelayMaxMin` | 120 | min | N | Obergrenze, Annahme |
-| `fatResistancePerG` | 0,018 (seit 25.11.2026, vorher 0,020) | 1/g | N, an Q kalibriert | Wolpert 2013: Insulinfaktor 1,42 für +50 g Fett, im Mittel der 20 Subjekte getroffen (1,43) |
+| `fatResistancePerG` | 0,0165 (seit 07.12.2026; 25.11. 0,018, davor 0,020) | 1/g | N, an Q kalibriert | Wolpert 2013: Insulinfaktor 1,42 für +50 g Fett, im Mittel der 20 Subjekte getroffen (1,42) |
 | `fatResistanceThresholdG` | 20 | g pro Mahlzeit | N | Bezugspunkt „gewöhnliches Essen“, keine Physiologie (O'Connell 2021 findet keine Schwelle). Begründung und Nachrechnung in Doc 11 |
 | `fatResistanceTauMin` | 110 | min | N | Gipfel 3τ = 5,5 h: Wolpert (Mehrbedarf 5–10 h), O'Connell (4–8 h) |
-| `proteinGlucoseYield` | 0,19 | g Glukose / g Eiweiß | N, an Q kalibriert | Paterson 2016, kleinste Quadrate auf vier Punkte, alle in den 95-%-KI |
+| `proteinGlucoseYield` | 0,114 (seit 07.12.2026, vorher 0,19) | g Glukose / g Eiweiß | N, an Q kalibriert | Paterson 2016, kleinste Quadrate auf vier Punkte, alle in den 95-%-KI. Mit der neuen Insulinwirkung (Abschnitt 7) hebt dieselbe Glukose mehr |
 | `proteinTauMin` | 90 | min | N | Erlang-3, Gipfel der Rate 3 h. Von den Daten nicht bestimmt; nach Reviews 3–5 h (Paterson 2015, Margaritis 2025) |
 | Essdauer `durationMin` | Eingabe | min | – | Gleichverteilte Lieferung; ohne Angabe 1 min wie bisher |
 
@@ -296,9 +302,9 @@ Drei Wirkungen als Eingänge, kein neuer Zustand. Herleitung, Studien und Grenze
 
 ```
 Magen:     τ_M = min(120, 1,0 · Fett)          Lieferung = Faltung Gleichverteilung(Essdauer) * Exp(τ_M)
-Fett:      R = Σ 0,018 · max(0, Fett − 20) · (s/330)³ · e^(3 − s/110)
+Fett:      R = Σ 0,0165 · max(0, Fett − 20) · (s/330)³ · e^(3 − s/110)
            siFactor = 1 / (1 + R)              wirkt auf kb1, kb2, kb3
-Eiweiß:    uProteinGlucose = Σ 0,19 · Eiweiß/0,180156 · d/dt Erlang₃(s; 90)   [mmol/min] → dQ1/dt
+Eiweiß:    uProteinGlucose = Σ 0,114 · Eiweiß/0,180156 · d/dt Erlang₃(s; 90)   [mmol/min] → dQ1/dt
 ```
 
 ### 8.3 Voreinstellungen der App (g pro g Kohlenhydrate)
@@ -311,14 +317,14 @@ Eiweiß:    uProteinGlucose = Σ 0,19 · Eiweiß/0,180156 · d/dt Erlang₃(s; 9
 
 „Fettig“ lief bis 26.09. als 100 % langsame Kohlenhydrate. Die Verzögerung kommt jetzt aus dem Fett selbst.
 
-### 8.4 Nachrechnung (Mittel der 20 Subjekte, mmol/L)
+### 8.4 Nachrechnung (Mittel der 20 Subjekte, mmol/L, Stand 07.12.2026)
 
 | Studie | Studie | Nebel | Rolle |
 |---|---|---|---|
-| Wolpert 2013, Insulinfaktor +50 g Fett | 1,42 | 1,43 | Kalibrierung |
-| Paterson 2016, 75 g / 100 g Eiweiß, 240–300 min | 0,93–2,36 / 1,04–2,41 | 1,26 / 1,69 | Kalibrierung |
-| Smart 2013 (Kinder), +35 g Fett / +40 g Eiweiß / beides, 5 h | 2,3 / 2,4 / 5,4 | 1,54 / 0,63 / 2,24 | Gegenprobe, Nebel darunter |
-| O'Connell 2021 (Kinder, reines Fett), 26 g / 51 g, ab 330 min | 0,70 / 1,40 | 0,96 / 4,26 | Gegenprobe, Nebel darüber |
+| Wolpert 2013, Insulinfaktor +50 g Fett | 1,42 | 1,42 | Kalibrierung |
+| Paterson 2016, 75 g / 100 g Eiweiß, 240–300 min | 0,93–2,36 / 1,04–2,41 | 1,27 / 1,69 | Kalibrierung |
+| Smart 2013 (Kinder), +35 g Fett / +40 g Eiweiß / beides, 5 h | 2,3 / 2,4 / 5,4 | 2,08 / 0,63 / 2,72 | Gegenprobe, Nebel darunter |
+| O'Connell 2021 (Kinder, reines Fett), 26 g / 51 g, ab 330 min | 0,70 / 1,40 | 1,03 / 4,40 | Gegenprobe, Nebel darüber |
 
 Abgesichert durch `tests/nutrition.test.ts` (Neutralität, Mengenerhalt, Zeitverlauf, Kalibrierung gegen Paterson und Wolpert, Richtung gegen Smart und O'Connell) und `scripts/check-adapter.cjs` (Adapter, Vorhersage, KH aktiv).
 
@@ -331,16 +337,16 @@ Die Quelle führt die Nachwirkung über `EElong` mit `p7 = 0,1/min`, also 10 min
 | Parameter | Wert | Einheit | Status | Beleg |
 |---|---|---|---|---|
 | `tauMin` | 600 | min | N, aus Q übernommen | Dalla Man, Breton, Cobelli 2009, Tabelle 1: `T_ex` = 600 min; Breton 2008: Unterschied nach 20 h signifikant, nach 24 h fraglich |
-| `gainPerLoadMin` | 0,0045 | 1/min | N, an Q kalibriert | DirecNet 2005: Nachtmittel 22–6 Uhr nach Nachmittagstraining −23 mg/dL; Nebel −23 (mit behandeltem Tief, alle 20). Gegenprobe Taplin 2010. Zwischenzeitlich 0,005 (Nachtrag 43), seit Nachtrag 45 wieder 0,0045 |
+| `gainPerLoadMin` | 0,0041 | 1/min | N, an Q kalibriert | DirecNet 2005: Nachtmittel 22–6 Uhr nach Nachmittagstraining −23 mg/dL; Nebel −23 (mit behandeltem Tief, alle 20). Gegenprobe Taplin 2010. Zwischenzeitlich 0,005 (Nachtrag 43), seit Nachtrag 45 0,0045, seit 07.12.2026 0,0041 (Nachtrag 50) |
 
 ### 9.2 Gleichungen
 
 ```
 L(t)      = ∫ HRR(s) · e^(−(t−s)/600) ds       HRR aus der Herzfrequenzspur, stückweise linear, exakt integriert
-siFactor  = siFactor_Fett · (1 + 0,0045 · L)     wirkt auf kb1, kb2, kb3; ausgewertet am Anfang des Rechenschritts
+siFactor  = siFactor_Fett · (1 + 0,0041 · L)     wirkt auf kb1, kb2, kb3; ausgewertet am Anfang des Rechenschritts
 ```
 
-60 min bei 55 % der Herzfrequenzreserve ergeben `L ≈ 31` und 14 % mehr Insulinwirkung. Nach 10 h ist davon gut ein Drittel übrig, nach 24 h knapp ein Zehntel.
+60 min bei 55 % der Herzfrequenzreserve ergeben `L ≈ 31` und 13 % mehr Insulinwirkung. Nach 10 h ist davon gut ein Drittel übrig, nach 24 h knapp ein Zehntel.
 
 ### 9.3 Nachrechnung
 
@@ -349,7 +355,7 @@ Szenario: Gleichgewicht, 60 min bei 55 % um 16 Uhr, 60 g mit Bolus um 19 Uhr, Na
 | Größe (Median) | Studie | Quelle allein | Nebel | Rolle |
 |---|---|---|---|---|
 | Nacht nach Training gegen ohne | −23 (DirecNet 2005) | −1 (Stand 09.11., 10 Subjekte) | −23 | Kalibrierung |
-| 20 % weniger Basal 21–3 Uhr hebt die Nacht | gleicht aus (Taplin 2010) | +29 (Stand 09.11.) | +15 (Verhältnis 1,35; seit 25.11.2026 mit `tmaxI` 70, vorher +19 / 1,1) | Gegenprobe |
+| 20 % weniger Basal 21–3 Uhr hebt die Nacht | gleicht aus (Taplin 2010) | +29 (Stand 09.11.) | +21 (Verhältnis 1,07; seit 07.12.2026, mit `tmaxI` 70 ab 25.11. +15 / 1,35, vorher +19 / 1,1) | Gegenprobe |
 
 Einschränkungen: Beide Studien messen Kinder und Jugendliche, die 20 Subjekte sind Erwachsene. Linear in Dauer × Intensität, keine Sättigung. Abgesichert durch `tests/afterEffect.test.ts` und `scripts/check-adapter.cjs`.
 
@@ -357,17 +363,28 @@ Quellen: Tsalikian et al. 2005, DirecNet, [DOI](https://doi.org/10.1016/j.jpeds.
 
 ## 10. Achterbahn und Körpergefühl (`app/adapter.js`, `app/template.html`, seit 13.11.2026)
 
-Nur im Modus „Ganzer Alltag“ (`eng.variability`). Im Modus „Gerät“ bleibt alles wie bisher.
+Nur im Modus „Ganzer Alltag“ (`eng.variability`). Die Tagesmuster und die schwere Unterzuckerung (10.1) gelten seit 07.12.2026 in beiden Modi.
 
 | Größe | Wert | Herkunft |
 |---|---|---|
-| `SI_SD` | 0,25 (log-normal, Mittel 1, begrenzt 0,5–2) | NEBEL-ANNAHME. Tag-zu-Tag-Streuung laut Ruan 2017 38–79 %; innerhalb eines Tages bewusst darunter. Mit fehlerfreien Boli (3 × 60 g, 20 Subjekte × 3 Seeds) Zeit im Ziel 93 → 65 % |
+| `SI_SD` | 0,15 (log-normal, Mittel 1, begrenzt 0,5–2; bis 07.12.2026 0,25) | NEBEL-ANNAHME. Schwankung innerhalb des Tages, auf der Tag-zu-Tag-Schwankung `DAY_SD` (10.1); zusammen rund 0,21. Mit 0,25 allein: fehlerfreie Boli (3 × 60 g, 20 Subjekte × 3 Seeds) Zeit im Ziel 93 → 65 % |
 | `SI_KNOT` | 240 min | NEBEL-ANNAHME. Laut Visentin 2016 und Hinshaw 2013 kein festes Tagesmuster, je Person verschieden |
 | `OCC_PER_DAY` | 0,10 | NEBEL-ANNAHME, deutlich häufiger als in echt (Kanapka 2022: etwa viermal im Jahr; Hughes 2023: 41 % mindestens einmal im Monat), damit es in einem gespielten Tag vorkommt |
 | `OCC_LEFT` | 0,1 | NEBEL-ANNAHME: Katheter geknickt, ein Zehntel kommt an |
 | Wechsel | Sensor 2 h am Stück über 250, sonst nach 12 h | Kriterium nach Kanapka 2022 (im Mittel 5,1 h über 250 bis zum Wechsel) |
 | Symptome | Blut < 70 „zittrig, schwitzig“, < 55 „zittrig, verwirrt“, > 250 „durstig, müde“, > 300 „Durst, Kopfweh“ | übliche Warnzeichen, folgen dem Blut, nicht dem Sensor. Wahrnehmungsstörung nicht abgebildet |
-| Unterzucker-Fenster | Blut < 62 oder Sensor < 70 | NEBEL-ANNAHME |
+| Unterzucker-Nachricht | Blut < 62 oder Sensor < 70 einmal, Blut < 55 ein zweites Mal; neu erst über 80 | NEBEL-ANNAHME. Seit 07.12.2026 kurze Nachricht unten, die Zeit läuft weiter, keine Pflicht zum Traubenzucker und keine Sitzsperre (vorher Fenster mit 15 g und 15 min Sitzen) |
+
+### 10.1 Tagesmuster und schwere Unterzuckerung (beide Modi, seit 07.12.2026)
+
+| Größe | Wert | Herkunft |
+|---|---|---|
+| Dawn | 70 % der Personen (14 von 20), Bedarf +19 bis +58 % je Person, 3:00–10:20 als Sinusbogen, Spitze 6:40; Basal gleicht nicht aus | Häufigkeit 52 % (Pumpe, Ostrovski 2019) bis 89 % (Perriello et al. 1991, [DOI](https://doi.org/10.1007/BF00404020)), Spitze 6:40, Bedarf +19 % bzw. +58 %, von Nacht zu Nacht stabil. Form NEBEL-ANNAHME. Wirkung nüchtern 3 → 8 Uhr im Median +51 mg/dL (19–100); Campbell et al. 1985 ([DOI](https://doi.org/10.1056/NEJM198506063122302)): konstantes Insulin, 98 → 225 mg/dL bis 8 Uhr |
+| `DAY_SD` | 0,15 je Tag (log-normal, Mittel 1) | Ruan 2017: 38–79 %. Bewusst darunter, weil das Modell ohne Gegenregulation stärker reagiert: 0,20 hob den CV gewissenhaft auf 43 %, 0,15 auf 41 % (echt 36) |
+| Schätzrichtung | gegessen = geschätzt × Zufall × (1,08 + 0,001·g), nicht bei „schnell“ und bis 20 g | 63 % der Mahlzeiten unterschätzt, Fehler wächst mit der Menge (Recherche, Padova-Fehlermodell). Form NEBEL-ANNAHME |
+| Bewusstlos | Blut 15 min unter 40 mg/dL, wach oder im Schlaf; keine eigenen Eingaben, laufende Bewegung endet | Kognitive Ausfälle ab etwa 49 (Mitrakou et al. 1991, [DOI](https://doi.org/10.1152/ajpendo.1991.260.1.E67)); Koma meist erst ≤ 36 (Halawa et al. 2014, Seizure). Schwelle NEBEL-ANNAHME |
+| Hilfe | nach 15 min Glukagon: 20 g Glukose direkt ins Blut, Gamma-Form, Spitze nach 15 min; reicht es nach 30 min nicht, 20 g in die Vene (Spitze 2 min) | Rickels et al. 2016 ([DOI](https://doi.org/10.2337/dc15-1498)): aus ~48 mg/dL im Mittel 13 min bis 70 oder +20. Nebel-Nachbau (kleinste Dosis bis 48 bzw. 1,5-fach): 12–14 min, 20/20 bzw. 19/20. Nebel kennt kein Glukagon, die Glukose ersetzt die Leberabgabe (NEBEL-ANNAHME) |
+| Notaufnahme | wach ab Blut 70, dann 120 min; dort bei Blut < 70 erneut 20 g i.v.; geplante Bewegung fällt aus | NEBEL-ANNAHME. Zählt als Notfall im Rückblick |
 
 Quellen: Ruan et al. 2017, [DOI](https://doi.org/10.1109/TBME.2016.2590498) · Visentin et al. 2016, [DOI](https://doi.org/10.1109/TBME.2016.2535241) · Hinshaw et al. 2013, [DOI](https://doi.org/10.2337/db12-1759) · Kanapka et al. 2022, [DOI](https://doi.org/10.1089/dia.2021.0548) · Hughes et al. 2023, [DOI](https://doi.org/10.1089/dia.2023.0005)
 

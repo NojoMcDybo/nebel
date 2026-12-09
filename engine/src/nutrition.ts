@@ -49,9 +49,10 @@ export const NUTRITION = {
    * ueber zwoelf Stunden — im Mittel der 20 Subjekte des Datensatzes. Zwei Kinderstudien liegen links und rechts davon:
    * Smart 2013 (gemischt) zeigt mehr, O'Connell 2021 (reines Fett) weniger.
    * 25.11. mit tmaxI 70 neu gefittet (0,0176, gerundet), vorher 0,020 bei
-   * tmaxI 50. Changelog Nachtrag 49.
+   * tmaxI 50. Changelog Nachtrag 49. 07.12. nach der Neuanpassung der
+   * Insulinwirkung (calibration.ts) erneut: 0,0165. Changelog Nachtrag 50.
    */
-  fatResistancePerG: 0.018,
+  fatResistancePerG: 0.0165,
   /**
    * Fett bis zu dieser Menge pro Mahlzeit senkt die Insulinsensitivitaet
    * nicht [g]. Keine physiologische Schwelle — O'Connell 2021 findet keine.
@@ -72,9 +73,11 @@ export const NUTRITION = {
    * Kalibriert an Paterson 2016 (kleinste Quadrate, Mittel der 20 Subjekte):
    * 75 g und 100 g Eiweiss ohne Insulin heben den Blutzucker nach 180–240 und
    * 240–300 min gegenueber Wasser; alle vier Modellwerte liegen in den
-   * 95-%-Konfidenzintervallen der Studie.
+   * 95-%-Konfidenzintervallen der Studie. Bis 07.12. 0,19; seit der
+   * Neuanpassung der Insulinwirkung puffert der Koerper weniger, dieselben
+   * Studienwerte ergeben 0,114 (Changelog Nachtrag 50).
    */
-  proteinGlucoseYield: 0.19,
+  proteinGlucoseYield: 0.114,
   /**
    * Zeitkonstante der Eiweissglukose (Erlang, Ordnung 3) [min]; Gipfel der
    * Rate bei 2·tau = 3 h, Mittel bei 4,5 h. Die Paterson-Daten bestimmen tau
