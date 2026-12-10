@@ -902,11 +902,10 @@ button.fxc[aria-expanded="true"] .caret{transform:rotate(90deg)}
 .pre .page > .inner, .page.hold > .inner{opacity:0}
 
 /* ─── Ladebild: unscharfe Flaeche, n mit rotem Punkt, senkt sich und stellt scharf ───
-   Reines CSS, laeuft ab dem ersten Bild. Das Scharfstellen wird zum Ende immer
-   langsamer; die Unschaerfe faellt erst grob, dann zoegerlich. */
+   Reines CSS, laeuft ab dem ersten Bild. Das Scharfstellen laeuft gleichmaessig ueber 1 s. */
 #veil{display:none}
 .boot #veil{display:grid; place-items:center; position:fixed; inset:0; z-index:120;
-  animation:veilSink 1.5s cubic-bezier(.3,0,.2,1) 1.55s both}
+  animation:veilSink 1s linear 1.55s both}
 #veil svg{width:132px; height:132px; overflow:visible; animation:markOut .83s cubic-bezier(.4,0,.2,1) 1.55s both}
 #veil path{fill:none; stroke:var(--ink); stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round;
   stroke-dasharray:1; animation:markDraw .9s cubic-bezier(.65,.05,.3,1) both}
@@ -917,8 +916,6 @@ button.fxc[aria-expanded="true"] .caret{transform:rotate(90deg)}
 @keyframes veilSink{
   /* ohne transform und ohne Uebergroesse: WebKit zeichnet sonst schwarz oder der Seiteninhalt stuerzt ab (iPhone-App 1.1) */
   0%{background:rgba(var(--rgb-paper),.55); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px)}
-  45%{background:rgba(var(--rgb-paper),.18); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
-  80%{background:rgba(var(--rgb-paper),.04); backdrop-filter:blur(1.5px); -webkit-backdrop-filter:blur(1.5px)}
   100%{background:rgba(var(--rgb-paper),0); backdrop-filter:blur(0); -webkit-backdrop-filter:blur(0); visibility:hidden}}
 
 /* ─── Rundgang: Karte unten, echte App darueber, Loch im Schleier haengt am Element ─── */
@@ -3118,14 +3115,14 @@ $("tourAgain").onclick = () => { closeSheets(); setTimeout(() => tourStart(1, tr
 
 (() => {
   const unboot = () => document.documentElement.classList.remove("boot");
-  if (BOOT){ $("veil").addEventListener("animationend", e => { if (e.target === $("veil")) unboot(); }); setTimeout(unboot, 3300); }   // auch wenn die Animation nie endet
+  if (BOOT){ $("veil").addEventListener("animationend", e => { if (e.target === $("veil")) unboot(); }); setTimeout(unboot, 2800); }   // auch wenn die Animation nie endet
   let ok = false, resume = null;
   try { ok = localStorage.getItem(GATE_KEY) === "1"; resume = JSON.parse(sessionStorage.getItem(TOUR_STEP)); sessionStorage.removeItem(TOUR_STEP); } catch(e){}
   const show = () => { if (!BOOT) requestAnimationFrame(() => greetPage(page)); };   // mit Ladebild liegt die Seite schon fertig da
   show();
   if (resume) return setTimeout(() => tourStart(resume.i, resume.replay), 700);
   if (ok){ setTimeout(ksAfterGate, 0); return; }
-  setTimeout(() => tourStart(0), BOOT ? 3050 : 400);
+  setTimeout(() => tourStart(0), BOOT ? 2550 : 400);
 })();
 
 /* Ein offenes Blatt ist ein Dialog: die Seite dahinter ruht, der Fokus geht ins

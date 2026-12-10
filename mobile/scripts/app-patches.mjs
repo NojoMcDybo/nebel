@@ -294,8 +294,10 @@ const langScript = (other, go) => '<script>(function(){var d=' + LANG_DEVICE + '
   'try{p=(localStorage.getItem("nebel.lang")||"").split(":")}catch(e){}' +
   'var l=p&&p[1]===d?p[0]:/^de/i.test(d)?"de":"en";' +
   `if(l==="${other}"){location.replace("${go}"+location.hash);document.write("<plaintext hidden>")}})()</script>`;
-export const LANG_DE = langScript("en", "en/");
-export const LANG_EN = langScript("de", "../");
+// Immer die Datei nennen: Capacitor liefert fuer Pfade ohne Endung die index.html im Hauptordner
+// aus, "en/" hiesse also wieder die deutsche Seite, die erneut springt (1.1: schwarz, endlos neu geladen).
+export const LANG_DE = langScript("en", "en/index.html");
+export const LANG_EN = langScript("de", "../index.html");
 
 /** [Anker, Ersatz, Anzahl (Standard 1)] */
 export const PATCHES = [

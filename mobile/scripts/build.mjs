@@ -33,13 +33,18 @@ const html = patched
   .replace("/*__ADAPTER__*/", () => adapter + "\n" + beltEngine)
   .replace("/*__PERSONAS__*/", () => personas + "\n" + profilesJs);
 if (/\/\*__[A-Z]+__\*\//.test(html)) throw new Error("index.html: Platzhalter nicht ersetzt");
-const small = minifyInline(html, transformSync);   // wie die Website, nach der Platzhalterpruefung (Kommentare fallen weg)
+/* Sprachknoepfe: Datei statt Ordner, siehe LANG_DE in app-patches.mjs */
+const fileHref = (h, from, to) => {
+  if (h.split(from).length !== 2) throw new Error(`Sprachknopf ${from} nicht genau einmal`);
+  return h.replace(from, to);
+};
+const small = minifyInline(fileHref(html, 'data-href="en/"', 'data-href="en/index.html"'), transformSync);   // wie die Website, nach der Platzhalterpruefung (Kommentare fallen weg)
 for (const m of small.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(m[1], { filename: "index.html" });
 writeFileSync("www/index.html", small);
 /* en/index.html: dieselbe Seite auf Englisch (app-en.mjs). Welche Sprache startet, entscheidet index.html selbst. */
 const en = toEnglish(html);
 if (en.missing.length) console.warn(`en: ${en.missing.length} Website-Paare ohne Treffer, bleiben deutsch:\n  ` + en.missing.map((x) => x.slice(0, 80)).join("\n  "));
-const smallEn = minifyInline(en.html, transformSync);
+const smallEn = minifyInline(fileHref(en.html, 'data-href="../"', 'data-href="../index.html"'), transformSync);
 for (const m of smallEn.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(m[1], { filename: "en/index.html" });
 mkdirSync("www/en", { recursive: true });
 writeFileSync("www/en/index.html", smallEn);
