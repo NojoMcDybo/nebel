@@ -8,13 +8,12 @@ beforeAll(async () => { C = (await loadParts()).core; });
 
 /* Dieselbe Regel, aber am echten Lauf mitgeschrieben. */
 const live = (e, horizon) => {
-  const side = (v) => v < C.TRAIN_LOW ? "low" : v > C.TRAIN_HIGH ? "high" : null;
   const end = e.s.t + horizon, out = [];
-  let s = side(e.lastSensor), last = e.s.t;
+  let s = C.alarmSide(e.lastSensor), last = e.s.t;
   while (e.s.t < end) {
     e.step();
     if (e.s.t % 5) continue;
-    const v = e.lastSensor, sd = side(v);
+    const v = e.lastSensor, sd = C.alarmSide(v, s);
     if (sd && (sd !== s || e.s.t - last >= 30)) { out.push({ t: e.s.t, kind: sd, v }); last = e.s.t; }
     s = sd;
   }
@@ -45,13 +44,22 @@ describe("planAlarms", () => {
     e.injectBolus(12);
     const lows = C.planAlarms(e, 600).filter((a) => a.kind === "low");
     expect(lows.length).toBeGreaterThan(1);
-    // Wer kurz ins Ziel kommt und wieder faellt, beginnt eine neue Episode: die darf sofort melden.
+    // Neu melden darf nur eine neue Episode: dazwischen war der Wert ALARM_CLEAR ueber der Grenze.
     const seen = [];
     while (e.s.t < lows.at(-1).t) { e.step(); if (!(e.s.t % 5)) seen.push({ t: e.s.t, v: e.lastSensor }); }
     for (let i = 1; i < lows.length; i++) {
-      const back = seen.some((r) => r.t > lows[i - 1].t && r.t < lows[i].t && r.v >= C.TRAIN_LOW);
+      const back = seen.some((r) => r.t > lows[i - 1].t && r.t < lows[i].t && r.v >= C.TRAIN_LOW + C.ALARM_CLEAR);
       if (!back) expect(lows[i].t - lows[i - 1].t).toBeGreaterThanOrEqual(30);
     }
+  });
+
+  it("pendelt der Wert knapp ueber der Grenze, beginnt keine neue Episode", () => {
+    const L = C.TRAIN_LOW;
+    expect(C.alarmSide(L - 1, null)).toBe("low");
+    expect(C.alarmSide(L + 5, "low")).toBe("low");
+    expect(C.alarmSide(L + C.ALARM_CLEAR, "low")).toBe(null);
+    expect(C.alarmSide(L + 5, null)).toBe(null);
+    expect(C.alarmSide(C.TRAIN_HIGH - 5, "high")).toBe("high");
   });
 
   it("die Planung veraendert den echten Lauf nicht", () => {

@@ -905,7 +905,7 @@ button.fxc[aria-expanded="true"] .caret{transform:rotate(90deg)}
    Reines CSS, laeuft ab dem ersten Bild. Das Scharfstellen wird zum Ende immer
    langsamer; die Unschaerfe faellt erst grob, dann zoegerlich. */
 #veil{display:none}
-.boot #veil{display:grid; place-items:center; position:fixed; inset:-6%; z-index:120;
+.boot #veil{display:grid; place-items:center; position:fixed; inset:0; z-index:120;
   animation:veilSink 1.5s cubic-bezier(.3,0,.2,1) 1.55s both}
 #veil svg{width:132px; height:132px; overflow:visible; animation:markOut .83s cubic-bezier(.4,0,.2,1) 1.55s both}
 #veil path{fill:none; stroke:var(--ink); stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round;
@@ -915,10 +915,11 @@ button.fxc[aria-expanded="true"] .caret{transform:rotate(90deg)}
 @keyframes dotSet{0%{transform:scale(0)} 55%{transform:scale(1.3)} 100%{transform:scale(1)}}
 @keyframes markOut{to{transform:scale(.72) translateY(6px); opacity:0; filter:blur(8px)}}
 @keyframes veilSink{
-  0%{transform:scale(1.05); background:rgba(var(--rgb-paper),.55); backdrop-filter:blur(26px) saturate(.85); -webkit-backdrop-filter:blur(26px) saturate(.85)}
-  45%{transform:scale(1.012); background:rgba(var(--rgb-paper),.18); backdrop-filter:blur(7px) saturate(.95); -webkit-backdrop-filter:blur(7px) saturate(.95)}
-  80%{transform:scale(1.003); background:rgba(var(--rgb-paper),.04); backdrop-filter:blur(1.5px); -webkit-backdrop-filter:blur(1.5px)}
-  100%{transform:none; background:rgba(var(--rgb-paper),0); backdrop-filter:blur(0); -webkit-backdrop-filter:blur(0); visibility:hidden}}
+  /* ohne transform und ohne Uebergroesse: WebKit zeichnet sonst schwarz oder der Seiteninhalt stuerzt ab (iPhone-App 1.1) */
+  0%{background:rgba(var(--rgb-paper),.55); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px)}
+  45%{background:rgba(var(--rgb-paper),.18); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
+  80%{background:rgba(var(--rgb-paper),.04); backdrop-filter:blur(1.5px); -webkit-backdrop-filter:blur(1.5px)}
+  100%{background:rgba(var(--rgb-paper),0); backdrop-filter:blur(0); -webkit-backdrop-filter:blur(0); visibility:hidden}}
 
 /* ─── Rundgang: Karte unten, echte App darueber, Loch im Schleier haengt am Element ─── */
 #tour{position:fixed; inset:0; z-index:110; pointer-events:none}
@@ -3116,7 +3117,8 @@ function tourStart(i, replay){
 $("tourAgain").onclick = () => { closeSheets(); setTimeout(() => tourStart(1, true), 450); };
 
 (() => {
-  if (BOOT) $("veil").addEventListener("animationend", e => { if (e.target === $("veil")) document.documentElement.classList.remove("boot"); });
+  const unboot = () => document.documentElement.classList.remove("boot");
+  if (BOOT){ $("veil").addEventListener("animationend", e => { if (e.target === $("veil")) unboot(); }); setTimeout(unboot, 3300); }   // auch wenn die Animation nie endet
   let ok = false, resume = null;
   try { ok = localStorage.getItem(GATE_KEY) === "1"; resume = JSON.parse(sessionStorage.getItem(TOUR_STEP)); sessionStorage.removeItem(TOUR_STEP); } catch(e){}
   const show = () => { if (!BOOT) requestAnimationFrame(() => greetPage(page)); };   // mit Ladebild liegt die Seite schon fertig da

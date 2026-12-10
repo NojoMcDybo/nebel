@@ -5,10 +5,14 @@
    waehrend es gesperrt ist: iOS stellt die geplanten Mitteilungen selbst zu.
    Grenzen wie beim Training (TRAIN_LOW, TRAIN_HIGH im Adapter). Bleibt der Wert
    draussen, wiederholt sich der Alarm alle ALARM_REPEAT Minuten, wie bei einem
-   echten Sensor. Kommt eine Eingabe dazu, wird neu geplant. */
-const ALARM_HORIZON = 720, ALARM_REPEAT = 30;
+   echten Sensor. Vorbei ist eine Episode erst ALARM_CLEAR mg/dL innerhalb der
+   Grenze, sonst klingelt ein Wert, der um die Grenze pendelt, immer wieder neu.
+   Kommt eine Eingabe dazu, wird neu geplant. */
+const ALARM_HORIZON = 720, ALARM_REPEAT = 30, ALARM_CLEAR = 10;
 
-const alarmSide = v => v < TRAIN_LOW ? "low" : v > TRAIN_HIGH ? "high" : null;
+const alarmSide = (v, prev) =>
+  v < TRAIN_LOW || (prev === "low" && v < TRAIN_LOW + ALARM_CLEAR) ? "low"
+  : v > TRAIN_HIGH || (prev === "high" && v > TRAIN_HIGH - ALARM_CLEAR) ? "high" : null;
 
 /* Kopie des Laufs: dieselben Teile, die app.html speichert und laedt. */
 function cloneRun(eng){
@@ -30,7 +34,7 @@ function planAlarms(eng, horizon = ALARM_HORIZON){
   while (c.s.t < end){
     c.step();
     if (c.s.t % 5) continue;                             // der Sensor misst alle fuenf Minuten
-    const v = c.lastSensor, sd = alarmSide(v);
+    const v = c.lastSensor, sd = alarmSide(v, side);
     if (sd && (sd !== side || c.s.t - last >= ALARM_REPEAT)){ out.push({ t:c.s.t, kind:sd, v }); last = c.s.t; }
     side = sd;
   }

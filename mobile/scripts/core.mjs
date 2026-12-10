@@ -35,6 +35,6 @@ export async function loadParts() {
   ctx.window.Nebel = ctx.Nebel;
   vm.runInContext(
     personas + "\n" + adapter + "\n" + beltEngine +
-    "\nglobalThis.__CORE = { PERSONAS, Engine, BeltEngine, planAlarms, TRAIN_LOW, TRAIN_HIGH, dumpEngine, loadEngine, journalInputs, openGap, fillGap };", ctx);
+    "\nglobalThis.__CORE = { PERSONAS, Engine, BeltEngine, planAlarms, alarmSide, ALARM_CLEAR, TRAIN_LOW, TRAIN_HIGH, dumpEngine, loadEngine, journalInputs, openGap, fillGap };", ctx);
   return { engine, adapter, personas, beltEngine, data, ctx, core: ctx.__CORE };
 }
